@@ -14,7 +14,7 @@ Base.metadata.create_all(bind=engine)
 app = FastAPI(
     title="PLANORA API",
     description="Backend foundation for the PLANORA student productivity platform.",
-    version="0.5.0",
+    version="0.6.0",
 )
 
 origins = [
