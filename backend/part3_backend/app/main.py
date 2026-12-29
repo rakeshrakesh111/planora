@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .auth import router as auth_router
 from .academic import router as academic_router
+from .planner import router as planner_router
 from .database import Base, engine
 from . import models  # noqa: F401 - registers ORM models with Base.metadata
 
@@ -13,7 +14,7 @@ Base.metadata.create_all(bind=engine)
 app = FastAPI(
     title="PLANORA API",
     description="Backend foundation for the PLANORA student productivity platform.",
-    version="0.4.0",
+    version="0.5.0",
 )
 
 origins = [
@@ -33,6 +34,7 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(academic_router)
+app.include_router(planner_router)
 
 
 @app.get("/health", tags=["System"])
