@@ -53,10 +53,12 @@ def test_generate_plan_uses_free_time_and_preserves_existing_data():
                 "subject_id": subject["id"], "day_of_week": 0,
                 "start_time": "09:00:00", "end_time": "10:00:00"
             })
-            task = client.post("/api/tasks", headers=headers, json={
+            task_response = client.post("/api/tasks", headers=headers, json={
                 "subject_id": subject["id"], "title": "Prepare sorting notes",
                 "estimated_minutes": 120, "priority": "high"
             })
+            assert task_response.status_code == 201
+            task = task_response.json()
             response = client.post("/api/planner/generate", headers=headers, json={
                 "start_date": "2027-01-04", "end_date": "2027-01-04",
                 "day_start": "08:00:00", "day_end": "12:00:00",
