@@ -46,6 +46,7 @@ Each resource supports `POST` (create), `GET` (list), `GET /{item_id}` (read one
 - `/api/exams` — exam dates, types, and notes.
 - `/api/revision-plans` — scheduled revision sessions and durations.
 - `/api/targets` — student goals and target dates.
+- `POST /api/planner/generate` — generate a timetable-aware study plan for a date range (up to 31 days), using pending tasks, priorities, due dates, weekly timetable blocks, and existing revision sessions. The endpoint returns suggested sessions and unscheduled work; it does not modify saved tasks or timetable data.
 
 Records are filtered by the authenticated user. A user cannot read, update, or delete another user's records. Subject references are also checked for ownership.
 
