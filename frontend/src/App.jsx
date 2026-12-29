@@ -11,8 +11,8 @@ const today = () => new Date().toISOString().slice(0, 10);
 const blank = { subjects: [], tasks: [], timetable: [], exams: [], targets: [], plans: [] };
 const labelDay = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-function AuthScreen({ onAuth }) {
-  const [mode, setMode] = useState("login"), [form, setForm] = useState({ full_name: "", email: "", password: "" }), [busy, setBusy] = useState(false), [error, setError] = useState("");
+function AuthScreen({ onAuth, initialError = "" }) {
+  const [mode, setMode] = useState("login"), [form, setForm] = useState({ full_name: "", email: "", password: "" }), [busy, setBusy] = useState(false), [error, setError] = useState(initialError);
   async function submit(e) {
     e.preventDefault(); setBusy(true); setError("");
     try {
@@ -33,9 +33,17 @@ function App() {
       const me = await request("/api/auth/me");
       setUser(me);
       const paths = ["/api/subjects","/api/tasks","/api/timetable","/api/exams","/api/targets","/api/planner/plans"];
-      const results = await Promise.all(paths.map(p => request(p).catch(() => [])));
-      setData({subjects:results[0],tasks:results[1],timetable:results[2],exams:results[3],targets:results[4],plans:results[5]});
-    } catch (err) { setToken(null); setUser(null); if (getToken()) setError(err.message); }
+      const results = await Promise.allSettled(paths.map(p => request(p)));
+      const values = results.map(result => result.status === "fulfilled" && Array.isArray(result.value) ? result.value : []);
+      setData({subjects:values[0],tasks:values[1],timetable:values[2],exams:values[3],targets:values[4],plans:values[5]});
+      const failed = results.filter(result => result.status === "rejected");
+      if (failed.length) setError(failed.length + " workspace section(s) could not be loaded. Refresh the page or check the backend API.");
+    } catch (err) {
+      const hadToken = Boolean(getToken());
+      setToken(null);
+      setUser(null);
+      setError(hadToken ? "Could not restore your session: " + err.message : err.message);
+    }
     finally { setLoading(false); }
   }
   useEffect(() => { if (getToken()) loadAll(); else setLoading(false); }, []);
@@ -43,7 +51,7 @@ function App() {
   function go(path) { setPage(path); navigate(path); setMobileOpen(false); }
   function logout() { setToken(null); setUser(null); setData(blank); navigate("/"); }
   if (loading) return <div className="loading-screen"><div className="brand-mark">P</div><p>Preparing your workspace…</p></div>;
-  if (!user) return <AuthScreen onAuth={loadAll} />;
+  if (!user) return <AuthScreen onAuth={loadAll} initialError={error} />;
   return <div className="app-shell"><aside className={mobileOpen ? "sidebar open" : "sidebar"}><div className="side-brand"><div className="brand-mark">P</div><div><b>PLANORA</b><small>STUDENT WORKSPACE</small></div><button className="icon-btn mobile-close" onClick={() => setMobileOpen(false)}><X size={18}/></button></div><div className="nav-caption">WORKSPACE</div><nav>{nav.map(([name,path,Icon]) => <button key={path} className={page === path ? "nav-item active" : "nav-item"} onClick={() => go(path)}><Icon size={18}/><span>{name}</span>{path === "/planner" && <span className="nav-new">AI</span>}</button>)}</nav><div className="side-bottom"><div className="help-box"><CircleHelp size={17}/><div><b>Stay consistent</b><small>Small sessions add up.</small></div></div><div className="user-mini"><div className="avatar">{user.full_name?.[0]?.toUpperCase() || "S"}</div><div className="user-meta"><b>{user.full_name}</b><small>{user.email}</small></div><button className="icon-btn" title="Sign out" onClick={logout}><LogOut size={17}/></button></div></div></aside>{mobileOpen && <div className="scrim" onClick={() => setMobileOpen(false)}/>}<main className="main-area"><header className="topbar"><button className="icon-btn mobile-menu" onClick={() => setMobileOpen(true)}><Menu/></button><div className="crumb">Workspace <span>/</span> {nav.find(n => n[1] === page)?.[0] || "Overview"}</div><div className="top-right"><span className="live-dot"/> <span>Workspace synced</span><div className="avatar small">{user.full_name?.[0]?.toUpperCase()}</div></div></header><div className="content">{error && <div className="alert">{error}</div>}<Page page={page} data={data} reload={loadAll} user={user}/></div></main></div>;
 }
 
