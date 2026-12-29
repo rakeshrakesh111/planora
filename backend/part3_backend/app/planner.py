@@ -178,7 +178,7 @@ def generate_plan(
     return {
         "plan_id": plan.id, "range": {"start_date": payload.start_date, "end_date": payload.end_date},
         "session_count": len(saved),
-        "scheduled_minutes": sum(item["duration_minutes"] for item in saved),
+        "scheduled_minutes": sum(item.duration_minutes for item in saved),
         "sessions": [session_dict(item) for item in saved],
         "unscheduled_tasks": unscheduled,
         "note": "Plan saved. Task records and timetable entries remain unchanged.",
