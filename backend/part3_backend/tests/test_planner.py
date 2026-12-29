@@ -60,7 +60,7 @@ def test_generate_plan_uses_free_time_and_preserves_existing_data():
             response = client.post("/api/planner/generate", headers=headers, json={
                 "start_date": "2027-01-04", "end_date": "2027-01-04",
                 "day_start": "08:00:00", "day_end": "12:00:00",
-                "max_session_minutes": 60, "break_minutes": 10
+                "max_session_minutes": 60, "break_minutes": 0
             })
             assert response.status_code == 200
             result = response.json()
