@@ -1,6 +1,6 @@
-# PLANORA — Part 3 Backend Foundation
+# PLANORA — Backend Foundation and Academic APIs
 
-This is the implemented Part 3 backend foundation. It provides a FastAPI application, SQLAlchemy database setup, user and student-profile models, password hashing, JWT authentication, and registration/login/current-user endpoints.
+This FastAPI backend provides account registration and JWT authentication, student profiles, and the first academic planner APIs. SQLAlchemy supports local SQLite development and PostgreSQL through `DATABASE_URL`.
 
 ## Run locally (Windows PowerShell)
 
@@ -15,21 +15,44 @@ Copy-Item .env.example .env
 uvicorn app.main:app --reload
 ```
 
-Open the interactive API documentation at http://127.0.0.1:8000/docs and health check at http://127.0.0.1:8000/health.
+If the virtual environment is already active and the terminal is already in this directory, do not repeat the `cd` or activation commands. Start the server with `uvicorn app.main:app --reload`.
 
-The default database is a local SQLite file named `planora.db` in this directory. To use PostgreSQL, set `DATABASE_URL` to a PostgreSQL SQLAlchemy URL, for example `postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE`.
+Open the interactive API documentation at http://127.0.0.1:8000/docs and the health check at http://127.0.0.1:8000/health.
+
+## Tests
+
+In a second PowerShell terminal, from this directory with the virtual environment activated:
+
+```powershell
+python -m pytest -v
+```
 
 ## API endpoints
 
-- `POST /api/auth/register` — create an account and its empty student profile.
+All academic endpoints require an access token. First register and log in through the authentication endpoints, then send the returned token as `Authorization: Bearer YOUR_TOKEN`.
+
+### Authentication
+- `POST /api/auth/register` — create an account and empty student profile.
 - `POST /api/auth/login` — verify credentials and return a bearer access token.
 - `GET /api/auth/me` — return the authenticated user's account and profile.
-- `GET /health` — API health check.
+
+### Academic planner
+Each resource supports `POST` (create), `GET` (list), `GET /{item_id}` (read one), `PATCH /{item_id}` (update supplied fields), and `DELETE /{item_id}` (delete).
+
+- `/api/subjects` — subjects and optional subject codes/colors.
+- `/api/timetable` — weekly timetable entries (day 0 = Monday, day 6 = Sunday).
+- `/api/syllabus` — syllabus topics linked to subjects.
+- `/api/tasks` — study tasks, due dates, estimated duration, status, and priority.
+- `/api/exams` — exam dates, types, and notes.
+- `/api/revision-plans` — scheduled revision sessions and durations.
+- `/api/targets` — student goals and target dates.
+
+Records are filtered by the authenticated user. A user cannot read, update, or delete another user's records. Subject references are also checked for ownership.
+
+## Database
+
+The default database is a local SQLite file named `planora.db` in this directory. To use PostgreSQL, set `DATABASE_URL` to a PostgreSQL SQLAlchemy URL, for example `postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE`.
 
 ## Security notes
 
 Passwords are stored as PBKDF2-SHA256 hashes, never as plaintext. JWTs expire after the configured number of minutes. Set a unique, high-entropy `SECRET_KEY` in the environment before deployment. The built-in default is for local development only. Keep real secrets out of Git.
-
-## Scope
-
-This is the Part 3 foundation, not the complete PLANORA product. Timetable, subjects, tasks, exams, scheduling, notifications, and analytics APIs are later implementation stages.
