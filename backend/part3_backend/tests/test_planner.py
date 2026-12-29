@@ -75,6 +75,10 @@ def test_generate_plan_uses_free_time_and_preserves_existing_data():
             assert result["unscheduled_tasks"] == []
             assert client.get(f"/api/tasks/{task['id']}", headers=headers).json()["status"] == "pending"
             assert timetable.status_code == 201
+            saved = client.get("/api/planner/plans", headers=headers)
+            assert saved.status_code == 200
+            assert len(saved.json()) == 1
+            assert len(saved.json()[0]["sessions"]) == 2
     finally:
         teardown_client()
 
@@ -87,5 +91,44 @@ def test_generate_plan_requires_authentication():
                 "start_date": "2027-01-04", "end_date": "2027-01-04"
             })
             assert response.status_code == 401
+    finally:
+        teardown_client()
+
+
+def test_missed_session_can_be_rescheduled():
+    setup_client()
+    try:
+        with TestClient(app) as client:
+            headers = auth_headers(client)
+            client.post("/api/tasks", headers=headers, json={
+                "title": "Revise graphs", "estimated_minutes": 45, "priority": "high"
+            })
+            generated = client.post("/api/planner/generate", headers=headers, json={
+                "start_date": "2027-01-04", "end_date": "2027-01-04",
+                "day_start": "08:00:00", "day_end": "10:00:00",
+                "max_session_minutes": 60, "break_minutes": 0
+            })
+            assert generated.status_code == 200
+            session_id = generated.json()["sessions"][0]["id"]
+
+            missed = client.patch(
+                f"/api/planner/sessions/{session_id}/status",
+                headers=headers, json={"status": "missed"},
+            )
+            assert missed.status_code == 200
+            assert missed.json()["status"] == "missed"
+
+            moved = client.post(
+                f"/api/planner/sessions/{session_id}/reschedule",
+                headers=headers,
+                json={
+                    "start_date": "2027-01-05", "days_ahead": 3,
+                    "day_start": "08:00:00", "day_end": "10:00:00",
+                },
+            )
+            assert moved.status_code == 200
+            assert moved.json()["session"]["date"] == "2027-01-05"
+            assert moved.json()["session"]["status"] == "planned"
+            assert moved.json()["session"]["start_time"] == "08:00"
     finally:
         teardown_client()
