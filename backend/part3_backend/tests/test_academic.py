@@ -1,0 +1,117 @@
+from collections.abc import Generator
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.database import Base, get_db
+from app.main import app
+
+engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+Session = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+
+
+@pytest.fixture()
+def client() -> Generator[TestClient, None, None]:
+    Base.metadata.create_all(bind=engine)
+
+    def override_get_db():
+        db = Session()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
+    Base.metadata.drop_all(bind=engine)
+
+
+def register_and_login(client: TestClient, email: str) -> dict[str, str]:
+    response = client.post("/api/auth/register", json={
+        "full_name": "Academic Test Student",
+        "email": email,
+        "password": "secure-test-password",
+    })
+    assert response.status_code == 201
+    login = client.post("/api/auth/login", json={
+        "email": email,
+        "password": "secure-test-password",
+    })
+    assert login.status_code == 200
+    return {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+
+def test_academic_routes_require_authentication(client: TestClient):
+    response = client.get("/api/subjects")
+    assert response.status_code == 401
+
+
+def test_academic_resources_create_list_update_delete(client: TestClient):
+    headers = register_and_login(client, "academic@example.com")
+
+    subject = client.post("/api/subjects", headers=headers, json={
+        "name": "Discrete Mathematics", "code": "CSE203"
+    })
+    assert subject.status_code == 201
+    subject_id = subject.json()["id"]
+    assert client.get("/api/subjects", headers=headers).json()[0]["name"] == "Discrete Mathematics"
+
+    timetable = client.post("/api/timetable", headers=headers, json={
+        "subject_id": subject_id, "day_of_week": 0,
+        "start_time": "09:00:00", "end_time": "10:00:00", "location": "Room 101"
+    })
+    assert timetable.status_code == 201
+
+    syllabus = client.post("/api/syllabus", headers=headers, json={
+        "subject_id": subject_id, "title": "Graph Theory"
+    })
+    assert syllabus.status_code == 201
+
+    task = client.post("/api/tasks", headers=headers, json={
+        "subject_id": subject_id, "title": "Practice graph problems",
+        "estimated_minutes": 45, "priority": "high"
+    })
+    assert task.status_code == 201
+    task_id = task.json()["id"]
+    patched = client.patch(f"/api/tasks/{task_id}", headers=headers, json={"status": "completed"})
+    assert patched.status_code == 200
+    assert patched.json()["status"] == "completed"
+
+    exam = client.post("/api/exams", headers=headers, json={
+        "subject_id": subject_id, "title": "Mid Semester",
+        "exam_date": "2027-01-20", "exam_type": "midterm"
+    })
+    assert exam.status_code == 201
+
+    revision = client.post("/api/revision-plans", headers=headers, json={
+        "subject_id": subject_id, "title": "Revise graph theory",
+        "scheduled_for": "2027-01-18T17:00:00", "duration_minutes": 60
+    })
+    assert revision.status_code == 201
+
+    target = client.post("/api/targets", headers=headers, json={
+        "title": "Complete Unit 1", "target_date": "2027-01-19"
+    })
+    assert target.status_code == 201
+
+    deleted = client.delete(f"/api/tasks/{task_id}", headers=headers)
+    assert deleted.status_code == 200
+    assert client.get(f"/api/tasks/{task_id}", headers=headers).status_code == 404
+
+
+def test_users_cannot_access_each_others_subjects(client: TestClient):
+    first = register_and_login(client, "first@example.com")
+    second = register_and_login(client, "second@example.com")
+    created = client.post("/api/subjects", headers=first, json={"name": "Private Subject"})
+    subject_id = created.json()["id"]
+
+    assert client.get(f"/api/subjects/{subject_id}", headers=second).status_code == 404
+    assert client.patch(
+        f"/api/subjects/{subject_id}", headers=second, json={"name": "Changed"}
+    ).status_code == 404
+    assert client.delete(f"/api/subjects/{subject_id}", headers=second).status_code == 404
