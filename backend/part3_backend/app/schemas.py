@@ -13,6 +13,8 @@ class LoginRequest(BaseModel):
 
 
 class ProfileResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     institution: str | None = None
     course: str | None = None
     semester: int | None = None
