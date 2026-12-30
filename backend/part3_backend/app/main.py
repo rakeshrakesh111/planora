@@ -1,7 +1,9 @@
 import os
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from .auth import router as auth_router
 from .academic import router as academic_router
@@ -15,8 +17,8 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="PLANORA API",
-    description="Backend foundation for the PLANORA student productivity platform.",
-    version="0.6.0",
+    description="API for the PLANORA student productivity workspace.",
+    version="0.7.0",
 )
 
 origins = [
@@ -43,4 +45,17 @@ app.include_router(notifications_router)
 
 @app.get("/health", tags=["System"])
 def health_check():
-    return {"status": "ok", "app": "PLANORA", "version": app.version}
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+    except SQLAlchemyError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database connection is unavailable",
+        ) from exc
+    return {
+        "status": "ok",
+        "app": "PLANORA",
+        "version": app.version,
+        "database": "connected",
+    }
