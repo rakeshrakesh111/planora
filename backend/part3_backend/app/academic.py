@@ -2,7 +2,7 @@ from datetime import date, datetime, time, timezone
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import Date, DateTime, ForeignKey, Integer, String, Text, Time, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
@@ -219,7 +219,10 @@ def register_crud(path: str, model: type, schema: type[BaseModel]):
         if unknown:
             raise HTTPException(status_code=422, detail=f"Unsupported fields: {', '.join(sorted(unknown))}")
         current_values = {key: getattr(item, key) for key in allowed}
-        validated = schema.model_validate({**current_values, **payload})
+        try:
+            validated = schema.model_validate({**current_values, **payload})
+        except ValidationError as exc:
+            raise HTTPException(status_code=422, detail=exc.errors()) from exc
         data = validated.model_dump()
         if "subject_id" in payload:
             validate_subject(db, data["subject_id"], user.id)
