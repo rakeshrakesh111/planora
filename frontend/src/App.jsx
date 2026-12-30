@@ -69,7 +69,8 @@ function App() {
 function Page({page,data,reload,user,onSaveProfile,navigate}) {
   if (page === "/") return <DashboardPage data={data} user={user}/>;
   if (page === "/analytics") return <AnalyticsPage tasks={data.tasks} syllabus={data.syllabus} sessions={data.plans.flatMap(plan => plan.sessions || [])} weekly={data.weekly}/>;
-  if (page === "/profile") return <ProfilePage user={user} onSave={onSaveProfile}/>;\n  if (page === "/reminders") return <RemindersPage reminders={data.reminders} onRefresh={reload} onNavigate={navigate}/>;
+  if (page === "/profile") return <ProfilePage user={user} onSave={onSaveProfile}/>;
+  if (page === "/reminders") return <RemindersPage reminders={data.reminders} onRefresh={reload} onNavigate={navigate}/>;
   if (page === "/subjects") return <Collection title="Subjects" subtitle="Keep your courses and learning areas organized." endpoint="/api/subjects" data={data.subjects} fields={[["name","Subject name","text"],["code","Course code","text"]]} reload={reload} />;
   if (page === "/tasks") return <Collection title="Tasks" subtitle="Capture assignments and decide what deserves attention." endpoint="/api/tasks" data={data.tasks} fields={[["title","Task title","text"],["due_date","Due date","date"],["estimated_minutes","Estimated minutes","number"],["priority","Priority","priority"]]} reload={reload} taskMode />;
   if (page === "/timetable") return <Collection title="Timetable" subtitle="Add recurring classes so the planner can find free time." endpoint="/api/timetable" data={data.timetable} fields={[["day_of_week","Day","day"],["start_time","Start time","time"],["end_time","End time","time"],["location","Location","text"]]} reload={reload} timetableMode />;
