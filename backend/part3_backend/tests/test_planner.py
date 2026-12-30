@@ -157,3 +157,51 @@ def test_new_plan_does_not_overlap_existing_saved_sessions():
     finally:
         teardown_client()
 
+
+
+def test_weekly_analytics_reports_completed_and_missed_sessions():
+    setup_client()
+    try:
+        with TestClient(app) as client:
+            headers = auth_headers(client)
+            subject = client.post(
+                "/api/subjects", headers=headers, json={"name": "Data Structures"}
+            ).json()
+            task = client.post("/api/tasks", headers=headers, json={
+                "subject_id": subject["id"], "title": "Revise trees",
+                "estimated_minutes": 90, "priority": "high"
+            }).json()
+            today = __import__("datetime").date.today().isoformat()
+            generated = client.post("/api/planner/generate", headers=headers, json={
+                "start_date": today, "end_date": today,
+                "day_start": "08:00:00", "day_end": "11:00:00",
+                "max_session_minutes": 60, "break_minutes": 0
+            })
+            assert generated.status_code == 200
+            session_id = generated.json()["sessions"][0]["id"]
+            marked = client.patch(
+                f"/api/planner/sessions/{session_id}/status",
+                headers=headers, json={"status": "completed"}
+            )
+            assert marked.status_code == 200
+
+            report = client.get("/api/analytics/weekly", headers=headers)
+            assert report.status_code == 200
+            body = report.json()
+            assert len(body["days"]) == 7
+            assert body["completed_sessions"] == 1
+            assert body["completed_minutes"] == 60
+            assert body["completed_tasks"] == 0
+            assert body["subjects"][0]["subject_name"] == "Data Structures"
+            assert body["subjects"][0]["completed_minutes"] == 60
+    finally:
+        teardown_client()
+
+
+def test_weekly_analytics_requires_authentication():
+    setup_client()
+    try:
+        with TestClient(app) as client:
+            assert client.get("/api/analytics/weekly").status_code == 401
+    finally:
+        teardown_client()
