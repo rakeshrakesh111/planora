@@ -211,3 +211,9 @@ button,input,select{font-family:'DM Sans',sans-serif}
 [data-theme="dark"] .help-box{background:#171e34;border-color:#303756}
 [data-theme="dark"] .user-mini{border-color:#29344c}
 @media(max-width:700px){.auth-theme-toggle{top:12px;right:12px;padding:8px}.auth-theme-toggle span{display:none}}
+
+.collection-tools{display:flex;align-items:center;gap:9px;margin:0 0 10px;flex-wrap:wrap}
+.collection-tools input{flex:1;min-width:150px;border:1px solid #dfe4ed;border-radius:9px;padding:10px 12px;font-size:11px;background:#fbfcfe;color:#263149;outline:none}
+.collection-tools select{border:1px solid #dfe4ed;border-radius:9px;padding:10px 11px;font-size:11px;background:#fbfcfe;color:#263149}
+.collection-tools>span{font-size:10px;color:#8b94a7;white-space:nowrap}
+[data-theme="dark"] .collection-tools input,[data-theme="dark"] .collection-tools select{background:#0d1629;border-color:#35415c;color:#edf0fa}
