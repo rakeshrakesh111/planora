@@ -67,6 +67,18 @@ def test_academic_resources_create_list_update_delete(client: TestClient):
     })
     assert timetable.status_code == 201
 
+    overlap = client.post("/api/timetable", headers=headers, json={
+        "subject_id": subject_id, "day_of_week": 0,
+        "start_time": "09:30:00", "end_time": "10:30:00"
+    })
+    assert overlap.status_code == 409
+
+    adjacent = client.post("/api/timetable", headers=headers, json={
+        "subject_id": subject_id, "day_of_week": 0,
+        "start_time": "10:00:00", "end_time": "11:00:00"
+    })
+    assert adjacent.status_code == 201
+
     syllabus = client.post("/api/syllabus", headers=headers, json={
         "subject_id": subject_id, "title": "Graph Theory"
     })
