@@ -113,8 +113,8 @@ class SyllabusCreate(BaseModel):
     subject_id: int
     title: str = Field(min_length=1, max_length=180)
     description: str | None = None
-    status: str = "not_started"
-    priority: str = "medium"
+    status: Literal["not_started", "in_progress", "completed"] = "not_started"
+    priority: Literal["low", "medium", "high", "urgent"] = "medium"
 
 
 class TaskCreate(BaseModel):
@@ -123,8 +123,8 @@ class TaskCreate(BaseModel):
     description: str | None = None
     due_date: date | None = None
     estimated_minutes: int = Field(default=30, ge=1, le=1440)
-    status: str = "pending"
-    priority: str = "medium"
+    status: Literal["pending", "in_progress", "completed", "cancelled"] = "pending"
+    priority: Literal["low", "medium", "high", "urgent"] = "medium"
 
 
 class ExamCreate(BaseModel):
