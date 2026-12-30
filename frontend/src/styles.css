@@ -19,3 +19,100 @@
 .top-reminder{position:relative;display:grid;place-items:center}.top-reminder i{position:absolute;top:-4px;right:-5px;min-width:16px;height:16px;padding:0 4px;display:grid;place-items:center;border-radius:20px;background:#ff8f9b;color:#241a2a;font-size:9px;font-style:normal;font-weight:800;border:2px solid #171b2b}
 
 .collection-tools{display:flex;align-items:center;gap:9px;margin:0 0 12px}.collection-tools input,.collection-tools select{min-width:0;flex:1;background:#0e1527;border:1px solid #303a54;color:#e8ebf5;padding:9px 11px;border-radius:8px;outline:none;font-size:11px}.collection-tools input:focus,.collection-tools select:focus{border-color:#8b7cff}.collection-tools span{white-space:nowrap;color:var(--muted);font-size:10px}@media(max-width:700px){.collection-tools{flex-wrap:wrap}.collection-tools input{flex-basis:100%}.collection-tools select{flex:1}}
+
+
+/* PLANORA Signature UI — premium light workspace */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{
+  color-scheme:light;
+  --ink:#172033;--muted:#778198;--line:#e8ebf2;--panel:#ffffff;
+  --canvas:#f5f6fa;--accent:#6758d8;--accent2:#5142c2;
+  font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--canvas);
+}
+body{background:radial-gradient(ellipse at 85% 0%,#eeecff 0,transparent 31%),#f5f6fa;color:var(--ink);font-family:'DM Sans',sans-serif}
+button,input,select{font-family:'DM Sans',sans-serif}
+.sidebar{background:#171b2c;border-right:1px solid #272d42;box-shadow:8px 0 35px #1820390a;padding:27px 16px}
+.brand-mark{background:linear-gradient(145deg,#9a8cf5,#6354d8);box-shadow:0 8px 20px #7869e94a;border-radius:12px}
+.side-brand b{color:#f7f7ff;letter-spacing:1.6px}
+.side-brand small{color:#8992ac}
+.nav-caption{color:#78829d;margin-top:39px}
+.nav-item{color:#aab2c5;border-radius:10px;padding:11px 13px;font-weight:500;transition:background .18s,color .18s,transform .18s}
+.nav-item:hover{background:#252b42;color:#fff;transform:translateX(2px)}
+.nav-item.active{background:linear-gradient(100deg,#38345f,#292744);color:#d7d1ff;box-shadow:inset 3px 0 #a99cff}
+.help-box{background:linear-gradient(145deg,#252746,#20243a);border-color:#373755}
+.user-mini{border-color:#30364a}
+.user-meta b{color:#f2f3fa}
+.avatar{background:linear-gradient(145deg,#8174df,#51469e);color:white}
+.main-area{background:transparent}
+.topbar{height:72px;padding:0 clamp(18px,3.2vw,48px);background:#ffffffdc;border-bottom:1px solid #e9ebf1;box-shadow:0 3px 16px #1d274008}
+.crumb{color:#657087;font-weight:600}.crumb span{color:#c0c6d2}
+.top-right{color:#8791a5}.live-dot{box-shadow:0 0 0 4px #4fd2a01a}
+.content{max-width:1440px;padding:clamp(24px,3.2vw,48px) clamp(18px,3.2vw,48px) 70px}
+.eyebrow{color:#7567d8;letter-spacing:1.8px;font-size:9px;font-weight:800}
+.welcome-row h1,.page-heading h1,.auth-card h1{color:#192238;letter-spacing:-1.25px}
+.muted{color:#7b8498}
+.stat-card,.panel{background:#fff;border:1px solid #e9ecf3;border-radius:16px;box-shadow:0 7px 24px #25304a08}
+.stat-card{padding:19px;transition:transform .18s,box-shadow .18s}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px #25304a12}
+.stat-icon.violet{color:#6e60d6;background:#f0edff}.stat-icon.blue{color:#4387c8;background:#eaf4ff}.stat-icon.green{color:#299c78;background:#e8f8f1}.stat-icon.amber{color:#bd8738;background:#fff4e4}
+.stat-card strong{color:#1c2740}.stat-card small{color:#8790a3}
+.panel{padding:22px}
+.panel h2,.panel-head h2{color:#202b43}
+.panel-head p{color:#8790a3}
+.session-row,.exam-row,.item-row,.task-preview{border-color:#edf0f5}
+.time-block{color:#6c5ed1;font-weight:700}
+.session-info b,.exam-row b,.item-main b,.task-preview-main b{color:#273149}
+.session-info small,.exam-row small,.item-main small,.task-preview-main small{color:#8790a3}
+.status{background:#eef0f5;color:#68738a;font-weight:700;letter-spacing:.1px}
+.status.completed{background:#e8f8f1;color:#238c6b}.status.missed{background:#fff0f0;color:#c45b68}.status.planned{background:#f0edff;color:#6557c8}
+.exam-date{background:#f0edff;color:#6254c8;font-weight:700}
+.empty{color:#33405a}.empty-icon{background:#f0edff;color:#6b5ed1}
+.empty p{color:#8992a5}
+.count-chip,.date-pill,.ai-pill{background:#f5f4ff;border:1px solid #e8e4ff;color:#6558c5;font-weight:700}
+.primary{background:linear-gradient(120deg,#786be5,#5545c5);box-shadow:0 5px 14px #6557d52b;border-radius:9px;transition:transform .16s,box-shadow .16s}
+.primary:hover{filter:none;transform:translateY(-1px);box-shadow:0 8px 19px #6557d545}
+.stack-form label,.planner-controls label,.auth-card label{color:#68748a;font-weight:600}
+.stack-form input,.stack-form select,.planner-controls input,.auth-card input{background:#fbfcfe;border:1px solid #dfe4ed;color:#202b43;border-radius:9px;padding:11px 12px}
+.stack-form input::placeholder,.auth-card input::placeholder{color:#a8afbd}
+.stack-form input:focus,.stack-form select:focus,.planner-controls input:focus,.auth-card input:focus{border-color:#8578e8;box-shadow:0 0 0 3px #8173e51a}
+.small-action{background:#f0edff;border:1px solid #e2ddff;color:#6153c7;font-weight:700}
+.delete-btn{background:#fff2f3;border-color:#f6dfe2;color:#bf6571}
+.alert{background:#fff2f2;border:1px solid #f4d5d8;color:#b84f5c}
+.success-text{color:#238c6b}
+.planner-hero{background:radial-gradient(circle at 82% 12%,#eae6ff 0,transparent 37%),linear-gradient(120deg,#fff,#fafaff);border-color:#e5e2f7}
+.planner-hero h2{color:#202742}.planner-hero p{color:#7d879b}
+.planner-message{color:#7669d2}
+.dash-hero{border:1px solid #dedaf8;background:radial-gradient(ellipse at 82% 40%,#b7adff 0,transparent 33%),linear-gradient(112deg,#242747 0%,#34345f 54%,#514a88 100%);box-shadow:0 18px 45px #39326f1c}
+.dash-hero h1{color:#fff}.dash-hero h1 span{color:#c8c0ff}
+.dash-hero-copy>p{color:#d0d1e3}.hero-date{color:#d2d1e8}
+.dash-section-title h2{color:#202a42}.dash-subtle{color:#8992a5}
+.focus-summary{background:#f7f7fc;border-color:#ececf5}
+.focus-number strong{color:#6d60d2}.focus-number span,.focus-progress small{color:#818ba0}
+.focus-track,.completion-track{background:#e9eaf2}
+.next-up{background:#effaf5;border-color:#d8f1e5}.next-up b{color:#236d55}
+.task-priority{background:#8478e8}.task-priority.high,.task-priority.urgent{background:#e47d86}.task-priority.low{background:#50b994}
+.task-preview-main b{color:#263149}.priority-label{background:#f0edff;color:#685bc7}
+.priority-label.urgent,.priority-label.overdue{background:#fff0f0;color:#c45b68}.priority-label.high{background:#fff4e8;color:#b77835}
+.completion-value{color:#6e60d5}
+.auth-wrap{background:radial-gradient(ellipse at 50% 8%,#e8e4ff 0,transparent 48%),#f5f6fa}
+.auth-brand{color:#202742}.auth-card{background:#fff;border:1px solid #e8eaf1;box-shadow:0 24px 80px #26314a13;border-radius:20px}
+.auth-card h1{color:#202742}.switch-auth{color:#7b8498}.link-btn{color:#6557c9;font-weight:700}
+.auth-foot{color:#929aab}
+.loading-screen{color:#7b8498}
+.top-reminder{color:#69758d}.top-reminder:hover{background:#f0edff;color:#6758d8}.top-reminder i{border-color:#fff}
+.collection-tools input,.collection-tools select{background:#fbfcfe;border-color:#dfe4ed;color:#28334b}
+.collection-tools input:focus,.collection-tools select:focus{border-color:#8578e8}
+.reminder-item{border-color:#edf0f5}.reminder-item.overdue{background:linear-gradient(90deg,#fff4f4,transparent)}
+.reminder-icon{background:#f0edff;color:#6d60d2}
+.reminder-item.overdue .reminder-icon{background:#fff0f0;color:#d16b75}
+.reminder-title-line>b{color:#263149}.reminder-copy p{color:#788398}.reminder-copy small{color:#8a93a5}
+.profile-panel .form-grid input{background:#fbfcfe;border-color:#dfe4ed;color:#202b43}
+.analytics-row{border-color:#edf0f5}.analytics-row strong{color:#273149}
+.weekly-bar-track{background:#f0f1f6}.weekly-bar-column b{color:#6256c1}.weekly-bar-column small{color:#8b94a7}
+@media(max-width:700px){
+ .sidebar{box-shadow:18px 0 50px #0c102855}
+ .topbar{height:62px}
+ .content{padding:23px 15px 48px}
+ .stat-card,.panel{border-radius:14px}
+ .dash-hero{box-shadow:0 12px 30px #39326f18}
+}
