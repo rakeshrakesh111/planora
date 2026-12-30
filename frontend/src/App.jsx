@@ -43,7 +43,10 @@ function AuthScreen({ onAuth, initialError = "" }) {
 }
 
 function App() {
-  const [user, setUser] = useState(null), [data, setData] = useState(blank), [loading, setLoading] = useState(true), [error, setError] = useState(""), [mobileOpen, setMobileOpen] = useState(false);\n  const [theme, setTheme] = useState(() => localStorage.getItem("planora_theme") === "dark" ? "dark" : "light");\n  useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem("planora_theme", theme); }, [theme]);\n  function toggleTheme() { setTheme(current => current === "light" ? "dark" : "light"); }
+  const [user, setUser] = useState(null), [data, setData] = useState(blank), [loading, setLoading] = useState(true), [error, setError] = useState(""), [mobileOpen, setMobileOpen] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem("planora_theme") === "dark" ? "dark" : "light");
+  useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem("planora_theme", theme); }, [theme]);
+  function toggleTheme() { setTheme(current => current === "light" ? "dark" : "light"); }
   const navigate = useNavigate();
   const location = useLocation();
   const page = location.pathname;
@@ -93,7 +96,5 @@ function Page({page,data,reload,user,onSaveProfile,navigate}) {
   if (page === "/targets") return <Collection title="Targets" subtitle="Turn longer ambitions into clear milestones." endpoint="/api/targets" data={data.targets} fields={[["title","Target","text"],["target_date","Target date","date"],["description","Notes","text"]]} reload={reload}/>;
   return <StudyPlannerPage data={data} reload={reload}/>;
 }
-
-
 
 export default App;
