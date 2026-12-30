@@ -1,0 +1,2 @@
+/* Compatibility stylesheet. The active application stylesheet is src/styles.css. */
+@import url("./src/styles.css");
