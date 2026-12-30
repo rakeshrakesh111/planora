@@ -13,7 +13,7 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
   const [form, setForm] = useState({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [editId, setEditId] = useState(null);
+  const [editId, setEditId] = useState(null);\n  const [search, setSearch] = useState("");\n  const [statusFilter, setStatusFilter] = useState("all");\n  const visibleData = data.filter(item => {\n    const text = [item.title, item.name, item.code, item.description, item.status, item.priority].filter(Boolean).join(" ").toLowerCase();\n    return text.includes(search.trim().toLowerCase()) && (!taskMode || statusFilter === "all" || item.status === statusFilter);\n  });
 
   async function add(e) {
     e.preventDefault();
@@ -139,7 +139,7 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
             {taskMode && <button className={item.status === "completed" ? "status completed" : "small-action"} onClick={() => toggleTask(item)}>{item.status === "completed" ? "Completed" : "Mark done"}</button>}
             <button className="delete-btn" onClick={() => remove(item.id)}>Delete</button>
           </div>
-        </div>) : <Empty title={`No ${title.toLowerCase()} yet`} text="Use the form to add your first one."/>}
+        </div>) : <Empty title={data.length ? "No matching items" : `No ${title.toLowerCase()} yet`} text={data.length ? "Try another search or status filter." : "Use the form to add your first one."}/>}
       </section>
     </div>
   </>;
