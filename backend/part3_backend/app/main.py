@@ -7,6 +7,7 @@ from .auth import router as auth_router
 from .academic import router as academic_router
 from .planner import router as planner_router
 from .analytics import router as analytics_router
+from .notifications import router as notifications_router
 from .database import Base, engine
 from . import models  # noqa: F401 - registers ORM models with Base.metadata
 
@@ -37,6 +38,7 @@ app.include_router(auth_router)
 app.include_router(academic_router)
 app.include_router(planner_router)
 app.include_router(analytics_router)
+app.include_router(notifications_router)
 
 
 @app.get("/health", tags=["System"])
