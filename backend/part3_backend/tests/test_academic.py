@@ -98,6 +98,18 @@ def test_academic_resources_create_list_update_delete(client: TestClient):
         "title": "Invalid task status", "status": "finished-ish"
     })
     assert invalid_status.status_code == 422
+    invalid_status_patch = client.patch(
+        f"/api/tasks/{task_id}", headers=headers, json={"status": "finished-ish"}
+    )
+    assert invalid_status_patch.status_code == 422
+    invalid_syllabus = client.post("/api/syllabus", headers=headers, json={
+        "subject_id": subject_id, "title": "Invalid syllabus state", "status": "done"
+    })
+    assert invalid_syllabus.status_code == 422
+    invalid_syllabus_priority = client.post("/api/syllabus", headers=headers, json={
+        "subject_id": subject_id, "title": "Invalid syllabus priority", "priority": "whenever"
+    })
+    assert invalid_syllabus_priority.status_code == 422
 
     patched = client.patch(f"/api/tasks/{task_id}", headers=headers, json={"status": "completed"})
     assert patched.status_code == 200
