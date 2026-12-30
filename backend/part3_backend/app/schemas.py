@@ -33,3 +33,10 @@ class UserResponse(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+class ProfileUpdateRequest(BaseModel):
+    full_name: str = Field(min_length=2, max_length=120)
+    institution: str | None = Field(default=None, max_length=160)
+    course: str | None = Field(default=None, max_length=120)
+    semester: int | None = Field(default=None, ge=1, le=12)
