@@ -5,6 +5,7 @@ import { request, getToken, setToken } from "./api";
 import AnalyticsPage from "./components/pages/analytics";
 import ProfilePage from "./components/pages/profile";
 import StudyPlannerPage from "./components/pages/studyplanner";
+import DashboardPage from "./components/pages/dashboard";
 
 const nav = [
   ["Overview", "/", LayoutDashboard], ["Subjects", "/subjects", BookOpen], ["Tasks", "/tasks", ClipboardList], ["Analytics", "/analytics", Activity], ["Profile", "/profile", GraduationCap],
@@ -65,7 +66,7 @@ function App() {
 }
 
 function Page({page,data,reload,user,onSaveProfile}) {
-  if (page === "/") return <Dashboard data={data} user={user}/>;
+  if (page === "/") return <DashboardPage data={data} user={user}/>;
   if (page === "/analytics") return <AnalyticsPage tasks={data.tasks} syllabus={data.syllabus} sessions={data.plans.flatMap(plan => plan.sessions || [])}/>;
   if (page === "/profile") return <ProfilePage user={user} onSave={onSaveProfile}/>;
   if (page === "/subjects") return <Collection title="Subjects" subtitle="Keep your courses and learning areas organized." endpoint="/api/subjects" data={data.subjects} fields={[["name","Subject name","text"],["code","Course code","text"]]} reload={reload} />;
@@ -78,30 +79,6 @@ function Page({page,data,reload,user,onSaveProfile}) {
   return <StudyPlannerPage data={data} reload={reload}/>;
 }
 
-function Dashboard({data,user}) {
-  const navigate = useNavigate();
-  const pending = data.tasks.filter(t => !["completed","cancelled"].includes(t.status));
-  const completed = data.tasks.filter(t => t.status === "completed").length;
-  const completion = data.tasks.length ? Math.round(completed / data.tasks.length * 100) : 0;
-  const upcoming = [...data.exams].sort((a,b) => a.exam_date.localeCompare(b.exam_date)).filter(e => e.exam_date >= today()).slice(0,3);
-  const sessions = data.plans.flatMap(p => p.sessions || []).filter(s => s.date === today()).sort((a,b)=>a.start_time.localeCompare(b.start_time));
-  const doneSessions = sessions.filter(s => s.status === "completed").length;
-  const focusMinutes = sessions.filter(s => s.status === "completed").reduce((sum,s)=>sum + (s.duration_minutes || 0),0);
-  const nextTasks = [...pending].sort((a,b) => (a.due_date || "9999").localeCompare(b.due_date || "9999")).slice(0,4);
-  const nextSession = sessions.find(s => s.status === "planned");
-  const dateLabel = new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
-  return <>
-    <section className="dash-hero"><div className="dash-hero-copy"><div className="eyebrow">YOUR PERSONAL STUDY COMMAND CENTRE</div><h1>Make today<br/><span>count, {(user.full_name || "student").split(" ")[0]}.</span></h1><p>One clear next step is better than a perfect plan you never start.</p><div className="hero-actions"><button className="hero-primary" onClick={()=>navigate("/planner")}><Sparkles size={16}/> Build my study plan</button><span className="hero-date"><CalendarDays size={15}/>{dateLabel}</span></div></div><div className="hero-orbit" aria-hidden="true"><div className="orbit-ring orbit-one"/><div className="orbit-ring orbit-two"/><div className="orbit-core"><GraduationCap size={38}/><b>PLANORA</b><small>STUDY WITH INTENT</small></div><span className="orbit-star star-a">✦</span><span className="orbit-star star-b">✧</span></div></section>
-    <div className="dash-section-title"><div><span className="eyebrow">THE BIG PICTURE</span><h2>Your progress at a glance</h2></div><span className="dash-subtle">Keep showing up. It adds up.</span></div>
-    <div className="stat-grid"><Stat icon={BookOpen} label="Subjects you are learning" value={data.subjects.length} tone="violet"/><Stat icon={ClipboardList} label="Tasks to work through" value={pending.length} tone="blue"/><Stat icon={CheckCircle2} label="Tasks completed" value={completed} tone="green"/><Stat icon={Target} label="Active targets" value={data.targets.filter(t=>t.status==="active").length} tone="amber"/></div>
-    <div className="dash-work-grid"><section className="panel today-panel"><div className="panel-head"><div><div className="eyebrow">TODAY’S MOMENTUM</div><h2>Your focus plan</h2><p>A simple view of your scheduled sessions.</p></div><span className="count-chip">{doneSessions}/{sessions.length} done</span></div><div className="focus-summary"><div className="focus-number"><strong>{focusMinutes}</strong><span>focus minutes</span></div><div className="focus-progress"><div className="focus-track"><span style={{width:(sessions.length?doneSessions/sessions.length*100:0)+"%"}}/></div><small>{sessions.length ? Math.round(doneSessions/sessions.length*100)+"% of today’s sessions completed" : "Your first session starts with a plan."}</small></div></div>{sessions.length ? sessions.map(s=><div className="session-row" key={s.id}><div className="time-block">{s.start_time}<small>{s.end_time}</small></div><div className="session-info"><b>{s.title}</b><small>{s.duration_minutes} minutes · {s.priority} priority</small></div><span className={"status "+s.status}>{s.status}</span></div>) : <Empty title="Your day is still open" text="Add tasks and generate a plan to turn free time into focused sessions."/>}{nextSession && <div className="next-up"><span className="next-up-dot"/><div><small>NEXT UP</small><b>{nextSession.title} · {nextSession.start_time}</b></div></div>}</section>
-    <section className="panel tasks-panel"><div className="panel-head"><div><div className="eyebrow">STAY ON TRACK</div><h2>Next tasks</h2><p>Keep the important things moving.</p></div><span className="count-chip">{pending.length} open</span></div>{nextTasks.length ? nextTasks.map(t=><div className="task-preview" key={t.id}><div className={"task-priority "+(t.priority||"medium")}/><div className="task-preview-main"><b>{t.title}</b><small>{t.due_date ? "Due "+t.due_date : "No due date"} · {t.estimated_minutes || 30} min</small></div><span className="priority-label">{t.priority || "medium"}</span></div>) : <Empty title="Nothing waiting in your task list" text="Add an assignment or personal task when something needs your attention."/>}</section></div>
-    <div className="dash-bottom-grid"><section className="panel progress-panel"><div className="panel-head"><div><div className="eyebrow">CONSISTENCY OVER PERFECTION</div><h2>Task completion</h2></div><strong className="completion-value">{completion}%</strong></div><div className="completion-track"><span style={{width:completion+"%"}}/></div><p>{data.tasks.length ? completed+" of "+data.tasks.length+" tasks completed so far." : "Your progress will appear here as you complete tasks."}</p></section>
-    <section className="panel exams-panel"><div className="panel-head"><div><div className="eyebrow">LOOK AHEAD</div><h2>Upcoming exams</h2></div><span className="count-chip">{upcoming.length} coming up</span></div>{upcoming.length ? upcoming.map(e=><div className="exam-row" key={e.id}><div className="exam-date">{new Date(e.exam_date+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})}</div><div><b>{e.title}</b><small>{e.exam_type || "Exam"}</small></div></div>) : <Empty title="No upcoming exams" text="Add an exam date to keep it in view."/>}</section></div>
-  </>;
-}
-function Stat({icon:Icon,label,value,tone}) { return <div className="stat-card"><div className={`stat-icon ${tone}`}><Icon size={19}/></div><div><strong>{value}</strong><small>{label}</small></div></div>; }
-function Empty({title,text}) { return <div className="empty"><div className="empty-icon"><Clock3 size={20}/></div><b>{title}</b><p>{text}</p></div>; }
 
 function Collection({title,subtitle,endpoint,data,fields,reload,taskMode,timetableMode,subjects=[]}) {
   const [form,setForm]=useState({}),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
