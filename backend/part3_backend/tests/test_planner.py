@@ -241,3 +241,39 @@ def test_reminders_require_authentication():
             assert client.get("/api/reminders").status_code == 401
     finally:
         teardown_client()
+
+
+def test_reminders_mark_overdue_and_exclude_completed_tasks():
+    setup_client()
+    try:
+        with TestClient(app) as client:
+            headers = auth_headers(client)
+            today = __import__("datetime").date.today()
+            yesterday = (today - __import__("datetime").timedelta(days=1)).isoformat()
+            overdue = client.post("/api/tasks", headers=headers, json={
+                "title": "Finish overdue assignment", "due_date": yesterday,
+                "estimated_minutes": 45, "priority": "low"
+            })
+            completed = client.post("/api/tasks", headers=headers, json={
+                "title": "Already finished assignment", "due_date": today.isoformat(),
+                "estimated_minutes": 30, "priority": "medium"
+            })
+            assert overdue.status_code == 201
+            assert completed.status_code == 201
+
+            completed_update = client.patch(
+                f"/api/tasks/{completed.json()['id']}",
+                headers=headers, json={"status": "completed"}
+            )
+            assert completed_update.status_code == 200
+
+            response = client.get("/api/reminders", headers=headers)
+            assert response.status_code == 200
+            body = response.json()
+            assert body["overdue"] == 1
+            assert body["total"] == 1
+            assert body["items"][0]["title"] == "Finish overdue assignment"
+            assert body["items"][0]["state"] == "overdue"
+            assert body["items"][0]["priority"] == "urgent"
+    finally:
+        teardown_client()
