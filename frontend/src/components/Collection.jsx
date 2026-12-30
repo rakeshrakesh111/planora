@@ -13,7 +13,13 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
   const [form, setForm] = useState({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [editId, setEditId] = useState(null);\n  const [search, setSearch] = useState("");\n  const [statusFilter, setStatusFilter] = useState("all");\n  const visibleData = data.filter(item => {\n    const text = [item.title, item.name, item.code, item.description, item.status, item.priority].filter(Boolean).join(" ").toLowerCase();\n    return text.includes(search.trim().toLowerCase()) && (!taskMode || statusFilter === "all" || item.status === statusFilter);\n  });
+  const [editId, setEditId] = useState(null);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const visibleData = data.filter(item => {
+    const text = [item.title, item.name, item.code, item.description, item.status, item.priority].filter(Boolean).join(" ").toLowerCase();
+    return text.includes(search.trim().toLowerCase()) && (!taskMode || statusFilter === "all" || item.status === statusFilter);
+  });
 
   async function add(e) {
     e.preventDefault();
