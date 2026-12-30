@@ -205,3 +205,39 @@ def test_weekly_analytics_requires_authentication():
             assert client.get("/api/analytics/weekly").status_code == 401
     finally:
         teardown_client()
+
+
+def test_reminders_include_due_tasks_and_upcoming_exams():
+    setup_client()
+    try:
+        with TestClient(app) as client:
+            headers = auth_headers(client)
+            today = __import__("datetime").date.today()
+            tomorrow = (today + __import__("datetime").timedelta(days=1)).isoformat()
+            task = client.post("/api/tasks", headers=headers, json={
+                "title": "Submit lab record", "due_date": today.isoformat(),
+                "estimated_minutes": 30, "priority": "medium"
+            })
+            exam = client.post("/api/exams", headers=headers, json={
+                "title": "Mathematics test", "exam_date": tomorrow, "exam_type": "test"
+            })
+            assert task.status_code == 201
+            assert exam.status_code == 201
+
+            response = client.get("/api/reminders", headers=headers)
+            assert response.status_code == 200
+            body = response.json()
+            assert body["total"] == 2
+            assert body["overdue"] == 0
+            assert {item["kind"] for item in body["items"]} == {"task", "exam"}
+    finally:
+        teardown_client()
+
+
+def test_reminders_require_authentication():
+    setup_client()
+    try:
+        with TestClient(app) as client:
+            assert client.get("/api/reminders").status_code == 401
+    finally:
+        teardown_client()
