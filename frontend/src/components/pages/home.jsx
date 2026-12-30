@@ -1,0 +1,2 @@
+import React from "react";
+export default function HomePage({onGetStarted=()=>{}}){return <main className="auth-wrap"><section className="auth-card"><div className="auth-brand"><div className="brand-mark">P</div><b>PLANORA</b></div><div className="eyebrow">YOUR TIME. YOUR PLAN. YOUR PROGRESS.</div><h1>Make space for what matters.</h1><p className="muted">Organize your subjects, manage deadlines and build study sessions around your real timetable.</p><button className="primary full" onClick={onGetStarted}>Open my workspace</button></section></main>}
