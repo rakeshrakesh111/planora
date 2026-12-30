@@ -88,7 +88,7 @@ export default function StudyPlannerPage({ data, reload }) {
     <section className="panel planner-hero">
       <div><div className="eyebrow">GENERATE A PLAN</div><h2>Turn open time into focused progress.</h2><p>PLANORA uses your timetable, revision commitments, task priorities, and due dates.</p></div>
       <div className="planner-controls">
-        <label>From<input type="date" min={minimum} max={addDays(end, 0)} value={start} onChange={event => changeStart(event.target.value)}/></label>
+        <label>From<input type="date" min={minimum} value={start} onChange={event => changeStart(event.target.value)}/></label>
         <label>Until<input type="date" min={start} max={maximum} value={end} onChange={event => setEnd(event.target.value)}/></label>
         <button className="primary" disabled={busy || invalidRange} onClick={generate}><Sparkles size={17}/>{busy ? "Planning…" : "Generate study plan"}</button>
       </div>
