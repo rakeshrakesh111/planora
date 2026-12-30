@@ -13,7 +13,7 @@ const nav = [
   ["Timetable", "/timetable", CalendarDays], ["Syllabus", "/syllabus", BookOpen], ["Exams", "/exams", GraduationCap], ["Revision", "/revision", RefreshCw], ["Study planner", "/planner", Sparkles], ["Targets", "/targets", Target]
 ];
 const today = () => { const now = new Date(); const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000); return local.toISOString().slice(0, 10); };
-const blank = { subjects: [], tasks: [], timetable: [], syllabus: [], exams: [], revision: [], targets: [], plans: [] };
+const blank = { subjects: [], tasks: [], timetable: [], syllabus: [], exams: [], revision: [], targets: [], plans: [], weekly: null };
 
 function AuthScreen({ onAuth, initialError = "" }) {
   const [mode, setMode] = useState("login"), [form, setForm] = useState({ full_name: "", email: "", password: "" }), [busy, setBusy] = useState(false), [error, setError] = useState(initialError);
@@ -38,10 +38,10 @@ function App() {
     try {
       const me = await request("/api/auth/me");
       setUser(me);
-      const paths = ["/api/subjects","/api/tasks","/api/timetable","/api/syllabus","/api/exams","/api/revision-plans","/api/targets","/api/planner/plans"];
+      const paths = ["/api/subjects","/api/tasks","/api/timetable","/api/syllabus","/api/exams","/api/revision-plans","/api/targets","/api/planner/plans","/api/analytics/weekly"];
       const results = await Promise.allSettled(paths.map(p => request(p)));
       const values = results.map(result => result.status === "fulfilled" && Array.isArray(result.value) ? result.value : []);
-      setData({subjects:values[0],tasks:values[1],timetable:values[2],syllabus:values[3],exams:values[4],revision:values[5],targets:values[6],plans:values[7]});
+      setData({subjects:values[0],tasks:values[1],timetable:values[2],syllabus:values[3],exams:values[4],revision:values[5],targets:values[6],plans:values[7],weekly:results[8]?.status === "fulfilled" ? results[8].value : null});
       const failed = results.filter(result => result.status === "rejected");
       if (failed.length) setError(failed.length + " workspace section(s) could not be loaded. Refresh the page or check the backend API.");
     } catch (err) {
@@ -67,7 +67,7 @@ function App() {
 
 function Page({page,data,reload,user,onSaveProfile}) {
   if (page === "/") return <DashboardPage data={data} user={user}/>;
-  if (page === "/analytics") return <AnalyticsPage tasks={data.tasks} syllabus={data.syllabus} sessions={data.plans.flatMap(plan => plan.sessions || [])}/>;
+  if (page === "/analytics") return <AnalyticsPage tasks={data.tasks} syllabus={data.syllabus} sessions={data.plans.flatMap(plan => plan.sessions || [])} weekly={data.weekly}/>;
   if (page === "/profile") return <ProfilePage user={user} onSave={onSaveProfile}/>;
   if (page === "/subjects") return <Collection title="Subjects" subtitle="Keep your courses and learning areas organized." endpoint="/api/subjects" data={data.subjects} fields={[["name","Subject name","text"],["code","Course code","text"]]} reload={reload} />;
   if (page === "/tasks") return <Collection title="Tasks" subtitle="Capture assignments and decide what deserves attention." endpoint="/api/tasks" data={data.tasks} fields={[["title","Task title","text"],["due_date","Due date","date"],["estimated_minutes","Estimated minutes","number"],["priority","Priority","priority"]]} reload={reload} taskMode />;
