@@ -91,3 +91,23 @@ def test_login_rejects_wrong_password(client: TestClient):
         json={"email": "student2@example.com", "password": "incorrect-password"},
     )
     assert response.status_code == 401
+
+
+def test_student_can_update_own_profile(client: TestClient):
+    registration = client.post("/api/auth/register", json={
+        "full_name": "Test Student", "email": "profile@example.com",
+        "password": "secure-test-password",
+    })
+    assert registration.status_code == 201
+    login = client.post("/api/auth/login", json={
+        "email": "profile@example.com", "password": "secure-test-password",
+    })
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    updated = client.patch("/api/auth/me", headers=headers, json={
+        "full_name": "Updated Student", "institution": "SRM University AP",
+        "course": "B.Tech CSE AI & ML", "semester": 3,
+    })
+    assert updated.status_code == 200
+    assert updated.json()["full_name"] == "Updated Student"
+    assert updated.json()["profile"]["institution"] == "SRM University AP"
+    assert updated.json()["profile"]["semester"] == 3
