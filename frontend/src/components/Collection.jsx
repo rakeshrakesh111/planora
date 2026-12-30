@@ -135,7 +135,8 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
       </section>
       <section className="panel list-panel">
         <div className="panel-head"><div><h2>Saved {title.toLowerCase()}</h2><p>Your data, stored in your account</p></div><button className="icon-btn" onClick={reload} title="Refresh"><RefreshCw size={17}/></button></div>
-        {data.length ? data.map(item => <div className="item-row" key={item.id}>
+        <div className="collection-tools"><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={`Search ${title.toLowerCase()}…`} aria-label={`Search ${title.toLowerCase()}`}/>{taskMode && <select value={statusFilter} onChange={event => setStatusFilter(event.target.value)} aria-label="Filter tasks by status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>}<span>{visibleData.length} shown</span></div>
+        {visibleData.length ? visibleData.map(item => <div className="item-row" key={item.id}>
           <div className="item-main">
             <b>{item.title || item.name || "Class"}</b>
             <small>{item.due_date || item.exam_date || item.target_date || item.scheduled_for || item.location || item.code || item.status || (item.day_of_week !== undefined ? labelDay[(item.day_of_week + 1) % 7] : "")}{item.start_time ? ` · ${item.start_time}–${item.end_time}` : ""}{item.estimated_minutes ? ` · ${item.estimated_minutes} min` : ""}</small>
