@@ -1,0 +1,2 @@
+import React from "react";
+export default function ProfilePage({user,onSave,busy=false}){return <section className="panel"><div className="eyebrow">ACCOUNT</div><h1>Student profile</h1><p><b>Name:</b> {user?.full_name||"Student"}</p><p><b>Email:</b> {user?.email||"Not available"}</p><p className="muted">Your profile is connected to your authenticated PLANORA account.</p>{onSave&&<button className="primary" disabled={busy} onClick={()=>onSave(user)}>Save profile</button>}</section>}
