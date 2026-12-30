@@ -166,13 +166,40 @@ def validate_subject(db: Session, subject_id: int | None, user_id: int):
         owned(db, Subject, subject_id, user_id)
 
 
+def validate_timetable_slot(
+    db: Session,
+    user_id: int,
+    day_of_week: int,
+    start_time: time,
+    end_time: time,
+    exclude_id: int | None = None,
+):
+    query = select(TimetableEntry).where(
+        TimetableEntry.user_id == user_id,
+        TimetableEntry.day_of_week == day_of_week,
+        TimetableEntry.start_time < end_time,
+        TimetableEntry.end_time > start_time,
+    )
+    if exclude_id is not None:
+        query = query.where(TimetableEntry.id != exclude_id)
+    if db.scalar(query.limit(1)) is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="This class overlaps another timetable entry on the same day",
+        )
+
+
 def register_crud(path: str, model: type, schema: type[BaseModel]):
     def create(payload: schema, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
         data = payload.model_dump()
         if "subject_id" in data:
             validate_subject(db, data["subject_id"], user.id)
-        if model is TimetableEntry and data["end_time"] <= data["start_time"]:
-            raise HTTPException(status_code=422, detail="end_time must be later than start_time")
+        if model is TimetableEntry:
+            if data["end_time"] <= data["start_time"]:
+                raise HTTPException(status_code=422, detail="end_time must be later than start_time")
+            validate_timetable_slot(
+                db, user.id, data["day_of_week"], data["start_time"], data["end_time"]
+            )
         item = model(user_id=user.id, **data)
         db.add(item)
         db.commit()
@@ -195,8 +222,12 @@ def register_crud(path: str, model: type, schema: type[BaseModel]):
             validate_subject(db, payload["subject_id"], user.id)
         for key, value in payload.items():
             setattr(item, key, value)
-        if model is TimetableEntry and item.end_time <= item.start_time:
-            raise HTTPException(status_code=422, detail="end_time must be later than start_time")
+        if model is TimetableEntry:
+            if item.end_time <= item.start_time:
+                raise HTTPException(status_code=422, detail="end_time must be later than start_time")
+            validate_timetable_slot(
+                db, user.id, item.day_of_week, item.start_time, item.end_time, item.id
+            )
         db.commit()
         db.refresh(item)
         return item
