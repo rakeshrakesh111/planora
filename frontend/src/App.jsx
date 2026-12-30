@@ -26,7 +26,20 @@ function AuthScreen({ onAuth, initialError = "" }) {
       setToken(result.access_token); await onAuth();
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
-  return <main className="auth-wrap"><div className="auth-brand"><div className="brand-mark">P</div><span>PLANORA</span></div><section className="auth-card"><div className="eyebrow">YOUR STUDENT WORKSPACE</div><h1>{mode === "login" ? "Welcome back." : "Create your space."}</h1><p className="muted">Your time. Your plan. Your progress.</p><form onSubmit={submit}>{mode === "register" && <label>Full name<input required minLength="2" value={form.full_name} onChange={e => setForm({...form, full_name:e.target.value})} placeholder="Your name" /></label>}<label>Email address<input required type="email" value={form.email} onChange={e => setForm({...form,email:e.target.value})} placeholder="you@example.com" /></label><label>Password<input required minLength="8" type="password" value={form.password} onChange={e => setForm({...form,password:e.target.value})} placeholder="At least 8 characters" /></label>{error && <div className="alert">{error}</div>}<button className="primary full" disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}</button></form><p className="switch-auth">{mode === "login" ? "New to PLANORA?" : "Already have an account?"} <button className="link-btn" onClick={() => {setMode(mode === "login" ? "register" : "login");setError("");}}>{mode === "login" ? "Create an account" : "Sign in"}</button></p></section><p className="auth-foot">Built for focused days and steady progress.</p></main>;
+  return <main className="auth-wrap auth-premium">
+    <section className="auth-story">
+      <div className="auth-brand"><div className="brand-mark">P</div><span>PLANORA</span></div>
+      <div className="auth-story-copy"><div className="eyebrow">A CLEARER WAY TO MOVE FORWARD</div><h1>Make room for<br/><span>your next big thing.</span></h1><p>One calm workspace for classes, assignments, exams and the goals you’re working towards.</p>
+        <div className="auth-feature-list"><div><span>01</span><b>Know what matters today</b></div><div><span>02</span><b>Build a plan around real life</b></div><div><span>03</span><b>See your progress take shape</b></div></div>
+      </div>
+      <div className="auth-story-foot">YOUR TIME. YOUR PLAN. YOUR PROGRESS.</div>
+    </section>
+    <section className="auth-card auth-form-card"><div className="eyebrow">{mode === "login" ? "WELCOME BACK" : "GET STARTED"}</div><h1>{mode === "login" ? "Sign in to PLANORA" : "Create your account"}</h1><p className="muted">{mode === "login" ? "Pick up where you left off." : "Your student workspace starts here."}</p>
+      <form onSubmit={submit}>{mode === "register" && <label>Full name<input required minLength="2" value={form.full_name} onChange={e => setForm({...form, full_name:e.target.value})} placeholder="Your name" autoComplete="name" /></label>}<label>Email address<input required type="email" value={form.email} onChange={e => setForm({...form,email:e.target.value})} placeholder="you@example.com" autoComplete="email" /></label><label>Password<input required minLength="8" type="password" value={form.password} onChange={e => setForm({...form,password:e.target.value})} placeholder="At least 8 characters" autoComplete={mode === "login" ? "current-password" : "new-password"} /></label>{error && <div className="alert">{error}</div>}<button className="primary full" disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Sign in to workspace" : "Create my workspace"}</button></form>
+      <p className="switch-auth">{mode === "login" ? "New to PLANORA?" : "Already have an account?"} <button className="link-btn" onClick={() => {setMode(mode === "login" ? "register" : "login");setError("");}}>{mode === "login" ? "Create an account" : "Sign in"}</button></p>
+      <div className="auth-security-note"><span/> Your workspace is private to your account.</div>
+    </section>
+  </main>;
 }
 
 function App() {
