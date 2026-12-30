@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Activity, BookOpen, CalendarDays, CheckCircle2, CircleHelp, ClipboardList, Clock3, GraduationCap, LayoutDashboard, LogOut, Menu, Plus, RefreshCw, Sparkles, Target, X } from "lucide-react";
 import { request, getToken, setToken } from "./api";
 
@@ -25,8 +25,10 @@ function AuthScreen({ onAuth, initialError = "" }) {
 }
 
 function App() {
-  const [user, setUser] = useState(null), [data, setData] = useState(blank), [page, setPage] = useState("/"), [loading, setLoading] = useState(true), [error, setError] = useState(""), [mobileOpen, setMobileOpen] = useState(false);
+  const [user, setUser] = useState(null), [data, setData] = useState(blank), [loading, setLoading] = useState(true), [error, setError] = useState(""), [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const page = location.pathname;
   async function loadAll() {
     setError("");
     try {
@@ -47,8 +49,7 @@ function App() {
     finally { setLoading(false); }
   }
   useEffect(() => { if (getToken()) loadAll(); else setLoading(false); }, []);
-  useEffect(() => { const match = nav.find(n => n[1] === window.location.pathname); setPage(match?.[1] || "/"); }, []);
-  function go(path) { setPage(path); navigate(path); setMobileOpen(false); }
+  function go(path) { navigate(path); setMobileOpen(false); }
   function logout() { setToken(null); setUser(null); setData(blank); navigate("/"); }
   if (loading) return <div className="loading-screen"><div className="brand-mark">P</div><p>Preparing your workspace…</p></div>;
   if (!user) return <AuthScreen onAuth={loadAll} initialError={error} />;
