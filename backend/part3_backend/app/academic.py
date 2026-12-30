@@ -1,5 +1,5 @@
 from datetime import date, datetime, time, timezone
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
@@ -140,14 +140,14 @@ class RevisionCreate(BaseModel):
     title: str = Field(min_length=1, max_length=180)
     scheduled_for: datetime
     duration_minutes: int = Field(default=30, ge=1, le=1440)
-    status: str = "planned"
+    status: Literal["planned", "completed", "cancelled"] = "planned"
 
 
 class TargetCreate(BaseModel):
     title: str = Field(min_length=1, max_length=180)
     description: str | None = None
     target_date: date | None = None
-    status: str = "active"
+    status: Literal["active", "completed", "cancelled"] = "active"
 
 
 class ItemResponse(BaseModel):
@@ -218,10 +218,13 @@ def register_crud(path: str, model: type, schema: type[BaseModel]):
         unknown = set(payload) - allowed
         if unknown:
             raise HTTPException(status_code=422, detail=f"Unsupported fields: {', '.join(sorted(unknown))}")
+        current_values = {key: getattr(item, key) for key in allowed}
+        validated = schema.model_validate({**current_values, **payload})
+        data = validated.model_dump()
         if "subject_id" in payload:
-            validate_subject(db, payload["subject_id"], user.id)
-        for key, value in payload.items():
-            setattr(item, key, value)
+            validate_subject(db, data["subject_id"], user.id)
+        for key in payload:
+            setattr(item, key, data[key])
         if model is TimetableEntry:
             if item.end_time <= item.start_time:
                 raise HTTPException(status_code=422, detail="end_time must be later than start_time")
