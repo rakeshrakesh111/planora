@@ -67,7 +67,8 @@ function Page({page,data,reload,user}) {
   return <Planner data={data} reload={reload}/>;
 }
 
-function Dashboard({data,user}) {\n  const navigate = useNavigate();
+function Dashboard({data,user}) {
+  const navigate = useNavigate();
   const pending = data.tasks.filter(t => !["completed","cancelled"].includes(t.status));
   const completed = data.tasks.filter(t => t.status === "completed").length;
   const completion = data.tasks.length ? Math.round(completed / data.tasks.length * 100) : 0;
