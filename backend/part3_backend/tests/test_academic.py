@@ -90,6 +90,15 @@ def test_academic_resources_create_list_update_delete(client: TestClient):
     })
     assert task.status_code == 201
     task_id = task.json()["id"]
+    invalid_priority = client.patch(
+        f"/api/tasks/{task_id}", headers=headers, json={"priority": "whenever"}
+    )
+    assert invalid_priority.status_code == 422
+    invalid_status = client.post("/api/tasks", headers=headers, json={
+        "title": "Invalid task status", "status": "finished-ish"
+    })
+    assert invalid_status.status_code == 422
+
     patched = client.patch(f"/api/tasks/{task_id}", headers=headers, json={"status": "completed"})
     assert patched.status_code == 200
     assert patched.json()["status"] == "completed"
