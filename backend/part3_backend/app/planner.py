@@ -111,6 +111,14 @@ def generate_plan(
         RevisionPlan.user_id == user.id,
         RevisionPlan.status.notin_(["completed", "cancelled"]),
     )).all()
+    # Existing saved sessions are commitments too. A newly generated plan must
+    # not silently place work on top of sessions the student already has.
+    existing_sessions = db.scalars(select(PlannedSession).where(
+        PlannedSession.user_id == user.id,
+        PlannedSession.status == "planned",
+        PlannedSession.session_date >= payload.start_date,
+        PlannedSession.session_date <= payload.end_date,
+    )).all()
 
     remaining = {task.id: task.estimated_minutes for task in tasks}
     sessions = []
@@ -122,6 +130,9 @@ def generate_plan(
             if revision.scheduled_for.date() == current:
                 start = minutes(revision.scheduled_for.time())
                 busy.append((start, start + revision.duration_minutes))
+        for existing in existing_sessions:
+            if existing.session_date == current:
+                busy.append((minutes(existing.start_time), minutes(existing.end_time)))
         busy.sort()
         free, cursor = [], day_start
         for start, end in busy:
