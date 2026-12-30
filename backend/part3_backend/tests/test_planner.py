@@ -132,3 +132,28 @@ def test_missed_session_can_be_rescheduled():
             assert moved.json()["session"]["start_time"] == "08:00"
     finally:
         teardown_client()
+
+def test_new_plan_does_not_overlap_existing_saved_sessions():
+    setup_client()
+    try:
+        with TestClient(app) as client:
+            headers = auth_headers(client)
+            client.post("/api/tasks", headers=headers, json={
+                "title": "Prepare exam notes", "estimated_minutes": 60, "priority": "high"
+            })
+            payload = {
+                "start_date": "2027-01-04", "end_date": "2027-01-04",
+                "day_start": "08:00:00", "day_end": "10:00:00",
+                "max_session_minutes": 60, "break_minutes": 0
+            }
+            first = client.post("/api/planner/generate", headers=headers, json=payload)
+            second = client.post("/api/planner/generate", headers=headers, json=payload)
+
+            assert first.status_code == 200
+            assert second.status_code == 200
+            first_session = first.json()["sessions"][0]
+            second_session = second.json()["sessions"][0]
+            assert first_session["end_time"] <= second_session["start_time"]
+    finally:
+        teardown_client()
+
