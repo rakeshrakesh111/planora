@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from .database import get_db
 from .models import StudentProfile, User
-from .schemas import LoginRequest, RegisterRequest, TokenResponse, UserResponse
+from .schemas import LoginRequest, ProfileUpdateRequest, RegisterRequest, TokenResponse, UserResponse
 from .security import create_access_token, hash_password, read_access_token, verify_password
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
@@ -60,4 +60,21 @@ def login(payload: LoginRequest, db: DbSession):
 
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: Annotated[User, Depends(get_current_user)]):
+    return current_user
+
+
+@router.patch("/me", response_model=UserResponse)
+def update_me(
+    payload: ProfileUpdateRequest,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: DbSession,
+):
+    current_user.full_name = payload.full_name.strip()
+    if current_user.profile is None:
+        current_user.profile = StudentProfile()
+    current_user.profile.institution = payload.institution.strip() if payload.institution else None
+    current_user.profile.course = payload.course.strip() if payload.course else None
+    current_user.profile.semester = payload.semester
+    db.commit()
+    db.refresh(current_user)
     return current_user
