@@ -24,6 +24,7 @@ function AuthScreen({ onAuth, initialError = "", startMode = "login" }) {
       if (mode === "register") await request("/api/auth/register", "POST", form);
       const result = await request("/api/auth/login", "POST", { email: form.email, password: form.password });
       setToken(result.access_token); await onAuth();
+      if (!getToken()) throw new Error("Your credentials were accepted, but PLANORA could not restore the workspace. Check the backend and try signing in again.");
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
   return <main className="auth-wrap auth-premium">
