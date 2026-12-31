@@ -108,8 +108,10 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
   async function refresh() {
     if (refreshing || busy || actionId !== null) return;
     setRefreshing(true);
+    setMessage("");
     try {
-      await reload();
+      const refreshed = await reload();
+      if (refreshed === false) throw new Error("Some workspace data could not be loaded. Check the connection and try again.");
       setMessage("List refreshed.");
     } catch (err) {
       setMessage(err.message || "Could not refresh this list.");
