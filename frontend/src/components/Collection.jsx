@@ -118,7 +118,7 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
     }
   }
 
-  return <section className={`collection-page ${taskMode ? "tasks-page" : title === "Subjects" ? "subjects-page" : title === "Syllabus" ? "syllabus-page" : title === "Revision" ? "revision-page" : title === "Exams" ? "exams-page" : ""}`}>
+  return <section className={`collection-page ${taskMode ? "tasks-page" : title === "Subjects" ? "subjects-page" : title === "Syllabus" ? "syllabus-page" : title === "Revision" ? "revision-page" : title === "Exams" ? "exams-page" : title === "Targets" ? "targets-page" : ""}`}>
     <div className="page-heading collection-heading">
       <div><div className="eyebrow">YOUR WORKSPACE</div><h1>{title}</h1><p className="muted">{subtitle}</p></div>
       <span className="count-chip">{data.length} {data.length === 1 ? "item" : "items"} saved</span>
@@ -159,7 +159,7 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
         {visibleData.length ? visibleData.map(item => <div className={`item-row collection-item ${taskMode ? "task-item" : "subject-item"} ${item.status || ""}`} key={item.id}>
           <div className="item-main">
             <b>{item.title || item.name || "Class"}</b>
-            <small>{item.due_date ? `Due ${item.due_date}` : item.exam_date ? `Exam ${item.exam_date}` : item.target_date ? `Target ${item.target_date}` : item.scheduled_for || item.location || item.code || (item.day_of_week !== undefined ? labelDay[(item.day_of_week + 1) % 7] : "")}{item.start_time ? ` · ${item.start_time}–${item.end_time}` : ""}{item.estimated_minutes ? ` · ${item.estimated_minutes} min` : ""}{item.duration_minutes ? ` · ${item.duration_minutes} min` : ""}{item.exam_type ? ` · ${item.exam_type}` : ""}{item.status && !taskMode ? ` · ${item.status.replaceAll("_"," ")}` : ""}{item.priority ? ` · ${item.priority} priority` : ""}</small>
+            <small>{item.due_date ? `Due ${item.due_date}` : item.exam_date ? `Exam ${item.exam_date}` : item.target_date ? `Target ${item.target_date}` : item.scheduled_for || item.location || item.code || (item.day_of_week !== undefined ? labelDay[(item.day_of_week + 1) % 7] : "")}{item.start_time ? ` · ${item.start_time}–${item.end_time}` : ""}{item.estimated_minutes ? ` · ${item.estimated_minutes} min` : ""}{item.duration_minutes ? ` · ${item.duration_minutes} min` : ""}{item.exam_type ? ` · ${item.exam_type}` : ""}{item.status && !taskMode ? ` · ${item.status.replaceAll("_"," ")}` : ""}{item.priority ? ` · ${item.priority} priority` : ""}{item.progress !== undefined && item.progress !== null ? ` · ${item.progress}% complete` : ""}</small>
           </div>
           <div className="item-actions">
             <button className="small-action" disabled={busy || actionId !== null} onClick={() => edit(item)} aria-label={`Edit ${item.title || item.name || "item"}`}>Edit</button>
