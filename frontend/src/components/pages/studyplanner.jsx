@@ -87,12 +87,12 @@ export default function StudyPlannerPage({ data, reload }) {
   const sessions = plans.flatMap(plan => (plan.sessions || []).map(session => ({ ...session, planStart: plan.start_date })))
     .sort((a, b) => a.date.localeCompare(b.date) || a.start_time.localeCompare(b.start_time));
 
-  return <>
-    <div className="page-heading">
+  return <section className="study-planner-page">
+    <div className="page-heading planner-heading">
       <div><div className="eyebrow">PLAN WITH PURPOSE</div><h1>Smart study planner</h1><p className="muted">Build sessions around classes, revisions, and your pending tasks.</p></div>
       <span className="ai-pill"><Sparkles size={15}/> SMART PLANNER</span>
     </div>
-    <section className="panel planner-hero">
+    <section className="panel planner-hero planner-generator">
       <div><div className="eyebrow">GENERATE A PLAN</div><h2>Turn open time into focused progress.</h2><p>PLANORA uses your timetable, revision commitments, task priorities, and due dates.</p></div>
       <div className="planner-controls">
         <label>From<input type="date" min={minimum} value={start} onChange={event => changeStart(event.target.value)}/></label>
@@ -101,16 +101,16 @@ export default function StudyPlannerPage({ data, reload }) {
       </div>
       <div className="planner-message" role="status" aria-live="polite">{message || "Choose up to 31 days. Plans can start today or later."}</div>
     </section>
-    <section className="panel list-panel">
+    <section className="panel list-panel planner-sessions">
       <div className="panel-head"><div><h2>Saved sessions</h2><p>Mark progress or reschedule a missed session.</p></div><span className="count-chip">{sessions.length} sessions</span></div>
-      {sessions.length ? sessions.map(session => <div className="item-row" key={session.id}>
-        <div className="item-main"><b>{session.title}</b><small>{session.date} · {session.start_time}–{session.end_time} · {session.duration_minutes} min</small></div>
+      {sessions.length ? sessions.map(session => <div className={`item-row planner-session ${session.status}`} key={session.id}>
+        <div className="planner-session-date"><b>{new Date(session.date + "T12:00:00").toLocaleDateString(undefined,{weekday:"short"})}</b><span>{new Date(session.date + "T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})}</span></div><div className="item-main"><b>{session.title}</b><small>{session.start_time}–{session.end_time} · {session.duration_minutes} min · {session.priority || "standard"} priority</small></div>
         <div className="item-actions">
-          <span className={`status ${session.status}`}>{session.status}</span>
+          <span className={`status ${session.status}`}>{session.status.replace("_"," ")}</span>
           {session.status === "planned" && <><button className="small-action" disabled={busySession === session.id} onClick={() => status(session.id, "completed")}>{busySession === session.id ? "Saving…" : "Complete"}</button><button className="delete-btn" disabled={busySession === session.id} onClick={() => status(session.id, "missed")}>Missed</button></>}
           {session.status === "missed" && <button className="small-action" disabled={busySession === session.id} onClick={() => reschedule(session.id)}>{busySession === session.id ? "Rescheduling…" : "Reschedule"}</button>}
         </div>
       </div>) : <PlannerEmpty title="Your plan is waiting" text="Add tasks and timetable entries, then generate your first plan."/>}
     </section>
-  </>;
+  </section>;
 }

@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from .database import get_db
@@ -42,7 +43,16 @@ def register(payload: RegisterRequest, db: DbSession):
     )
     user.profile = StudentProfile()
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        # The pre-check improves the normal path; the unique constraint remains
+        # authoritative when two registrations race for the same email.
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists",
+        ) from exc
     db.refresh(user)
     return user
 

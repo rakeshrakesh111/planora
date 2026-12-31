@@ -108,8 +108,10 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
   async function refresh() {
     if (refreshing || busy || actionId !== null) return;
     setRefreshing(true);
+    setMessage("");
     try {
-      await reload();
+      const refreshed = await reload();
+      if (refreshed === false) throw new Error("Some workspace data could not be loaded. Check the connection and try again.");
       setMessage("List refreshed.");
     } catch (err) {
       setMessage(err.message || "Could not refresh this list.");
@@ -118,13 +120,13 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
     }
   }
 
-  return <>
-    <div className="page-heading">
+  return <section className={`collection-page ${taskMode ? "tasks-page" : title === "Subjects" ? "subjects-page" : title === "Syllabus" ? "syllabus-page" : title === "Revision" ? "revision-page" : title === "Exams" ? "exams-page" : title === "Targets" ? "targets-page" : ""}`}>
+    <div className="page-heading collection-heading">
       <div><div className="eyebrow">YOUR WORKSPACE</div><h1>{title}</h1><p className="muted">{subtitle}</p></div>
-      <span className="count-chip">{data.length} saved</span>
+      <span className="count-chip">{data.length} {data.length === 1 ? "item" : "items"} saved</span>
     </div>
     <div className="manage-layout">
-      <section className="panel form-panel">
+      <section className="panel form-panel collection-editor">
         <h2><Plus size={18}/> {editId ? "Edit" : "Add"} {singular}</h2>
         <form onSubmit={add} className="stack-form">
           {fields.map(([key, label, type]) => <label key={key}>{label}
@@ -153,13 +155,13 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
           {message && <div className={message.toLowerCase().includes("successfully") || message.endsWith("refreshed.") || message.endsWith("completed.") || message.endsWith("reopened.") ? "success-text" : "alert"} role="status" aria-live="polite">{message}</div>}
         </form>
       </section>
-      <section className="panel list-panel">
+      <section className="panel list-panel collection-list">
         <div className="panel-head"><div><h2>Saved {title.toLowerCase()}</h2><p>Your data, stored in your account</p></div><button className="icon-btn" onClick={refresh} disabled={refreshing || busy || actionId !== null} title="Refresh" aria-label={`Refresh ${title.toLowerCase()}`}><RefreshCw size={17}/></button></div>
         <div className="collection-tools"><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={`Search ${title.toLowerCase()}…`} aria-label={`Search ${title.toLowerCase()}`}/>{taskMode && <select value={statusFilter} onChange={event => setStatusFilter(event.target.value)} aria-label="Filter tasks by status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>}<span aria-live="polite">{visibleData.length} shown</span></div>
-        {visibleData.length ? visibleData.map(item => <div className="item-row" key={item.id}>
+        {visibleData.length ? visibleData.map(item => <div className={`item-row collection-item ${taskMode ? "task-item" : "subject-item"} ${item.status || ""}`} key={item.id}>
           <div className="item-main">
             <b>{item.title || item.name || "Class"}</b>
-            <small>{item.due_date || item.exam_date || item.target_date || item.scheduled_for || item.location || item.code || item.status || (item.day_of_week !== undefined ? labelDay[(item.day_of_week + 1) % 7] : "")}{item.start_time ? ` · ${item.start_time}–${item.end_time}` : ""}{item.estimated_minutes ? ` · ${item.estimated_minutes} min` : ""}</small>
+            <small>{item.subject_id && subjects.find(subject => subject.id === item.subject_id) ? subjects.find(subject => subject.id === item.subject_id).name + " · " : ""}{item.due_date ? `Due ${item.due_date}` : item.exam_date ? `Exam ${item.exam_date}` : item.target_date ? `Target ${item.target_date}` : item.scheduled_for || item.location || item.code || (item.day_of_week !== undefined ? labelDay[(item.day_of_week + 1) % 7] : "")}{item.start_time ? ` · ${item.start_time}–${item.end_time}` : ""}{item.estimated_minutes ? ` · ${item.estimated_minutes} min` : ""}{item.duration_minutes ? ` · ${item.duration_minutes} min` : ""}{item.exam_type ? ` · ${item.exam_type}` : ""}{item.status && !taskMode ? ` · ${item.status.replaceAll("_"," ")}` : ""}{item.priority ? ` · ${item.priority} priority` : ""}{item.progress !== undefined && item.progress !== null ? ` · ${item.progress}% complete` : ""}</small>
           </div>
           <div className="item-actions">
             <button className="small-action" disabled={busy || actionId !== null} onClick={() => edit(item)} aria-label={`Edit ${item.title || item.name || "item"}`}>Edit</button>
@@ -169,5 +171,5 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
         </div>) : <Empty title={data.length ? "No matching items" : `No ${title.toLowerCase()} yet`} text={data.length ? "Try another search or status filter." : "Use the form to add your first one."}/>}
       </section>
     </div>
-  </>;
+  </section>;
 }

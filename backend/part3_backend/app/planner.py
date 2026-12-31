@@ -89,6 +89,8 @@ def generate_plan(
     db: Annotated[Session, Depends(get_db)],
     user: Annotated[User, Depends(get_current_user)],
 ):
+    if payload.start_date < date.today():
+        raise HTTPException(status_code=422, detail="Study plans must start today or later")
     if payload.end_date < payload.start_date:
         raise HTTPException(status_code=422, detail="end_date must be on or after start_date")
     if payload.end_date - payload.start_date > timedelta(days=30):
@@ -148,13 +150,13 @@ def generate_plan(
             cursor = free_start
             while cursor < free_end:
                 available = free_end - cursor
-                if available < 15:
+                if available <= 0:
                     break
                 task = next((item for item in tasks if remaining[item.id] > 0), None)
                 if task is None:
                     break
                 duration = min(remaining[task.id], payload.max_session_minutes, available)
-                if duration < 15:
+                if duration <= 0:
                     break
                 sessions.append({
                     "task_id": task.id, "title": task.title, "subject_id": task.subject_id,
@@ -248,6 +250,8 @@ def reschedule_session(
         raise HTTPException(status_code=404, detail="Study session not found")
     if item.status != "missed":
         raise HTTPException(status_code=409, detail="Only missed sessions can be rescheduled")
+    if payload.start_date < date.today():
+        raise HTTPException(status_code=422, detail="Rescheduling must start today or later")
     day_start, day_end = minutes(payload.day_start), minutes(payload.day_end)
     if day_end <= day_start:
         raise HTTPException(status_code=422, detail="day_end must be later than day_start")

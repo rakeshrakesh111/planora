@@ -277,3 +277,72 @@ def test_reminders_mark_overdue_and_exclude_completed_tasks():
             assert body["items"][0]["priority"] == "urgent"
     finally:
         teardown_client()
+
+
+def test_generate_plan_schedules_tasks_shorter_than_fifteen_minutes():
+    setup_client()
+    try:
+        with TestClient(app) as client:
+            headers = auth_headers(client)
+            created = client.post("/api/tasks", headers=headers, json={
+                "title": "Quick formula review", "estimated_minutes": 10, "priority": "high"
+            })
+            assert created.status_code == 201
+            response = client.post("/api/planner/generate", headers=headers, json={
+                "start_date": "2027-01-04", "end_date": "2027-01-04",
+                "day_start": "08:00:00", "day_end": "08:10:00",
+                "max_session_minutes": 60, "break_minutes": 0
+            })
+            assert response.status_code == 200
+            result = response.json()
+            assert result["session_count"] == 1
+            assert result["scheduled_minutes"] == 10
+            assert result["sessions"][0]["duration_minutes"] == 10
+            assert result["unscheduled_tasks"] == []
+    finally:
+        teardown_client()
+
+
+def test_reschedule_rejects_a_past_start_date():
+    setup_client()
+    try:
+        with TestClient(app) as client:
+            headers = auth_headers(client)
+            client.post("/api/tasks", headers=headers, json={
+                "title": "Past date check", "estimated_minutes": 30
+            })
+            today = __import__("datetime").date.today()
+            generated = client.post("/api/planner/generate", headers=headers, json={
+                "start_date": today.isoformat(), "end_date": today.isoformat(),
+                "day_start": "08:00:00", "day_end": "10:00:00",
+            })
+            assert generated.status_code == 200
+            session_id = generated.json()["sessions"][0]["id"]
+            marked = client.patch(
+                f"/api/planner/sessions/{session_id}/status",
+                headers=headers, json={"status": "missed"},
+            )
+            assert marked.status_code == 200
+            yesterday = (today - __import__("datetime").timedelta(days=1)).isoformat()
+            response = client.post(
+                f"/api/planner/sessions/{session_id}/reschedule",
+                headers=headers, json={"start_date": yesterday},
+            )
+            assert response.status_code == 422
+    finally:
+        teardown_client()
+
+def test_generate_plan_rejects_a_past_start_date():
+    setup_client()
+    try:
+        with TestClient(app) as client:
+            headers = auth_headers(client)
+            yesterday = (__import__("datetime").date.today() - __import__("datetime").timedelta(days=1)).isoformat()
+            response = client.post("/api/planner/generate", headers=headers, json={
+                "start_date": yesterday, "end_date": yesterday,
+                "day_start": "08:00:00", "day_end": "10:00:00",
+            })
+            assert response.status_code == 422
+            assert response.json()["detail"] == "Study plans must start today or later"
+    finally:
+        teardown_client()

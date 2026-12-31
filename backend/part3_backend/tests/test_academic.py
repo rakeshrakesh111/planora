@@ -148,3 +148,71 @@ def test_users_cannot_access_each_others_subjects(client: TestClient):
         f"/api/subjects/{subject_id}", headers=second, json={"name": "Changed"}
     ).status_code == 404
     assert client.delete(f"/api/subjects/{subject_id}", headers=second).status_code == 404
+
+
+def test_users_cannot_access_each_others_academic_records(client: TestClient):
+    owner = register_and_login(client, "records-owner@example.com")
+    stranger = register_and_login(client, "records-stranger@example.com")
+
+    subject = client.post(
+        "/api/subjects", headers=owner, json={"name": "Private subject"}
+    )
+    assert subject.status_code == 201
+    subject_id = subject.json()["id"]
+
+    resources = [
+        ("/api/timetable", {
+            "subject_id": subject_id, "day_of_week": 1,
+            "start_time": "09:00:00", "end_time": "10:00:00",
+        }),
+        ("/api/syllabus", {"subject_id": subject_id, "title": "Private topic"}),
+        ("/api/tasks", {"subject_id": subject_id, "title": "Private task"}),
+        ("/api/exams", {
+            "subject_id": subject_id, "title": "Private exam", "exam_date": "2027-02-01",
+        }),
+        ("/api/revision-plans", {
+            "subject_id": subject_id, "title": "Private revision",
+            "scheduled_for": "2027-02-01T17:00:00",
+        }),
+        ("/api/targets", {"title": "Private target", "target_date": "2027-02-10"}),
+    ]
+
+    for path, payload in resources:
+        created = client.post(path, headers=owner, json=payload)
+        assert created.status_code == 201, f"Could not create test record at {path}"
+        item_id = created.json()["id"]
+
+        assert client.get(f"{path}/{item_id}", headers=stranger).status_code == 404
+        assert client.patch(
+            f"{path}/{item_id}", headers=stranger, json={"title": "Tampered"}
+        ).status_code == 404
+        assert client.delete(f"{path}/{item_id}", headers=stranger).status_code == 404
+
+
+def test_users_cannot_attach_another_users_subject(client: TestClient):
+    owner = register_and_login(client, "subject-owner@example.com")
+    stranger = register_and_login(client, "subject-stranger@example.com")
+    subject = client.post(
+        "/api/subjects", headers=owner, json={"name": "Not yours"}
+    )
+    subject_id = subject.json()["id"]
+
+    attempts = [
+        ("/api/timetable", {
+            "subject_id": subject_id, "day_of_week": 2,
+            "start_time": "11:00:00", "end_time": "12:00:00",
+        }),
+        ("/api/syllabus", {"subject_id": subject_id, "title": "Foreign topic"}),
+        ("/api/tasks", {"subject_id": subject_id, "title": "Foreign task"}),
+        ("/api/exams", {
+            "subject_id": subject_id, "title": "Foreign exam", "exam_date": "2027-02-01",
+        }),
+        ("/api/revision-plans", {
+            "subject_id": subject_id, "title": "Foreign revision",
+            "scheduled_for": "2027-02-01T17:00:00",
+        }),
+    ]
+
+    for path, payload in attempts:
+        response = client.post(path, headers=stranger, json=payload)
+        assert response.status_code == 404, f"Foreign subject was accepted by {path}"
