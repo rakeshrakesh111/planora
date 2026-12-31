@@ -1147,3 +1147,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 [data-theme="light"] .study-planner-page .planner-session-date b{color:#18181b}
 @media(max-width:980px){.study-planner-page .planner-generator{grid-template-columns:1fr}.study-planner-page .planner-controls{justify-content:flex-start}}
 @media(max-width:620px){.study-planner-page .planner-generator,.study-planner-page .planner-sessions{padding:15px}.study-planner-page .planner-controls{display:grid;grid-template-columns:1fr 1fr}.study-planner-page .planner-controls .primary{grid-column:1/-1;justify-content:center}.study-planner-page .planner-session{align-items:flex-start;flex-wrap:wrap;gap:9px}.study-planner-page .planner-session .item-main{flex:1 1 calc(100% - 55px)}.study-planner-page .planner-session .item-actions{width:100%;justify-content:flex-start;padding-left:52px}}
+
+
+/* PLANORA Phase 6 — Syllabus, Revision and Exams */
+.syllabus-page .collection-item,.revision-page .collection-item,.exams-page .collection-item{padding:16px 3px;gap:13px}
+.syllabus-page .collection-item:before,.revision-page .collection-item:before,.exams-page .collection-item:before{content:"";width:30px;height:30px;flex:0 0 30px;border-radius:8px;display:grid;place-items:center;border:1px solid var(--p-border,rgba(255,255,255,.1));background:rgba(127,127,127,.06)}
+.syllabus-page .collection-item:before{background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.2)}
+.revision-page .collection-item:before{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.2)}
+.exams-page .collection-item:before{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.2)}
+.syllabus-page .collection-item .item-main small,.revision-page .collection-item .item-main small,.exams-page .collection-item .item-main small{line-height:1.6}
+.syllabus-page .collection-item.completed .item-main b{color:#34d399}
+.syllabus-page .collection-item.in_progress .item-main b{color:#818cf8}
+.revision-page .collection-item .item-main b,.exams-page .collection-item .item-main b{font-weight:600}
+.exams-page .collection-item .item-main small{font-variant-numeric:tabular-nums}
+.syllabus-page .collection-tools,.revision-page .collection-tools,.exams-page .collection-tools{margin-bottom:12px}
+[data-theme="light"] .syllabus-page .collection-item:before,[data-theme="light"] .revision-page .collection-item:before,[data-theme="light"] .exams-page .collection-item:before{background:#fafafa;border-color:rgba(0,0,0,.08)}
+@media(max-width:600px){.syllabus-page .collection-item,.revision-page .collection-item,.exams-page .collection-item{align-items:flex-start}.syllabus-page .collection-item .item-actions,.revision-page .collection-item .item-actions,.exams-page .collection-item .item-actions{flex:1 0 100%;padding-left:42px;justify-content:flex-start}}
