@@ -301,3 +301,33 @@ def test_generate_plan_schedules_tasks_shorter_than_fifteen_minutes():
             assert result["unscheduled_tasks"] == []
     finally:
         teardown_client()
+
+
+def test_reschedule_rejects_a_past_start_date():
+    setup_client()
+    try:
+        with TestClient(app) as client:
+            headers = auth_headers(client)
+            client.post("/api/tasks", headers=headers, json={
+                "title": "Past date check", "estimated_minutes": 30
+            })
+            today = __import__("datetime").date.today()
+            generated = client.post("/api/planner/generate", headers=headers, json={
+                "start_date": today.isoformat(), "end_date": today.isoformat(),
+                "day_start": "08:00:00", "day_end": "10:00:00",
+            })
+            assert generated.status_code == 200
+            session_id = generated.json()["sessions"][0]["id"]
+            marked = client.patch(
+                f"/api/planner/sessions/{session_id}/status",
+                headers=headers, json={"status": "missed"},
+            )
+            assert marked.status_code == 200
+            yesterday = (today - __import__("datetime").timedelta(days=1)).isoformat()
+            response = client.post(
+                f"/api/planner/sessions/{session_id}/reschedule",
+                headers=headers, json={"start_date": yesterday},
+            )
+            assert response.status_code == 422
+    finally:
+        teardown_client()
