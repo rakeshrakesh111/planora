@@ -89,6 +89,8 @@ def generate_plan(
     db: Annotated[Session, Depends(get_db)],
     user: Annotated[User, Depends(get_current_user)],
 ):
+    if payload.start_date < date.today():
+        raise HTTPException(status_code=422, detail="Study plans must start today or later")
     if payload.end_date < payload.start_date:
         raise HTTPException(status_code=422, detail="end_date must be on or after start_date")
     if payload.end_date - payload.start_date > timedelta(days=30):
