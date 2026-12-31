@@ -1052,3 +1052,61 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 [data-theme="light"] .overview-next b{color:#27235e}
 @media(max-width:900px){.auth-premium{grid-template-columns:1fr}.auth-story{min-height:auto;padding:28px 30px 25px;border-right:0;border-bottom:1px solid rgba(255,255,255,.08)}.auth-story-copy{margin:48px 0 30px}.auth-story-copy h1{font-size:44px}.auth-feature-list{display:none}.auth-story-foot{display:none}.auth-form-card{padding:35px 0}.overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-main-grid,.overview-bottom-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.auth-story{padding:23px 20px 12px}.auth-story-copy{margin:38px 0 25px}.auth-story-copy h1{font-size:39px;letter-spacing:-2px}.auth-story-copy>p{font-size:12px}.auth-form-card{width:calc(100% - 40px);padding:28px 0 42px}.auth-theme-toggle{right:15px;top:14px}.auth-back-home{left:17px;top:17px}.overview-command{align-items:flex-start;flex-direction:column}.overview-command-actions{width:100%;justify-content:space-between}.overview-section-label{align-items:flex-start;flex-direction:column}.overview-stats{gap:8px}.overview-metric{padding:13px}.overview-metric strong{font-size:23px}.overview-page .panel{padding:15px}.overview-card-head{flex-wrap:wrap}}
+
+
+/* PLANORA Phase 4 — Subjects and Tasks collection experience */
+.collection-page{max-width:1380px;margin:0 auto}
+.collection-heading{align-items:flex-end;padding:9px 0 24px;border-bottom:1px solid var(--p-border,rgba(255,255,255,.08));margin-bottom:18px}
+.collection-heading h1{font-size:clamp(28px,3vw,36px);letter-spacing:-1.5px;margin:9px 0 7px;font-weight:650}
+.collection-heading .muted{font-size:12px;color:var(--p-muted,#a1a1aa)}
+.collection-heading .count-chip{padding:7px 10px;border:1px solid var(--p-border,rgba(255,255,255,.08));border-radius:7px;font-size:10px;color:var(--p-muted,#a1a1aa)}
+.collection-page .manage-layout{display:grid;grid-template-columns:minmax(255px,.72fr) minmax(0,1.5fr);align-items:start;gap:13px}
+.collection-page .form-panel,.collection-page .list-panel{padding:19px;border:1px solid var(--p-border,rgba(255,255,255,.08));border-radius:11px;background:var(--p-surface,#111113);min-width:0}
+.collection-page .form-panel{position:sticky;top:82px}
+.collection-page .form-panel h2{display:flex;align-items:center;gap:9px;font-size:15px;letter-spacing:-.3px;margin:0 0 18px}
+.collection-page .form-panel h2 svg{color:#818cf8}
+.collection-page .stack-form{display:grid;gap:13px}
+.collection-page .stack-form label{display:grid;gap:7px;color:var(--p-muted,#a1a1aa);font-size:10px;font-weight:550}
+.collection-page .stack-form input,.collection-page .stack-form select,.collection-tools input,.collection-tools select{width:100%;min-width:0;min-height:39px;padding:9px 11px;border:1px solid var(--p-border,rgba(255,255,255,.12));border-radius:7px;background:rgba(127,127,127,.045);color:var(--p-text,#fafafa);font:400 11px Inter;outline:none}
+.collection-page .stack-form input:focus,.collection-page .stack-form select:focus,.collection-tools input:focus,.collection-tools select:focus{border-color:#818cf8;box-shadow:0 0 0 3px rgba(99,102,241,.12)}
+.collection-page .stack-form input::placeholder,.collection-tools input::placeholder{color:#71717a}
+.collection-page .collection-form-actions{display:flex;align-items:center;gap:9px;margin-top:4px;flex-wrap:wrap}
+.collection-page .collection-form-actions .primary{min-height:39px;padding:0 14px;border-radius:7px;font-size:10px}
+.collection-page .small-action,.collection-page .delete-btn,.collection-page .status{min-height:30px;padding:6px 9px;border:1px solid var(--p-border,rgba(255,255,255,.1));border-radius:6px;background:transparent;color:var(--p-muted,#a1a1aa);font:550 9px Inter;cursor:pointer;transition:background .16s,border-color .16s,color .16s}
+.collection-page .small-action:hover:not(:disabled){background:rgba(127,127,127,.1);color:var(--p-text,#fafafa)}
+.collection-page .delete-btn{color:#f87171;border-color:rgba(248,113,113,.18)}
+.collection-page .delete-btn:hover:not(:disabled){background:rgba(248,113,113,.09);border-color:rgba(248,113,113,.35)}
+.collection-page button:disabled{opacity:.48;cursor:not-allowed}
+.collection-page .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.collection-page .panel-head h2{font-size:15px;letter-spacing:-.3px;margin:0 0 5px}
+.collection-page .panel-head p{font-size:10px;color:var(--p-muted,#a1a1aa);margin:0}
+.collection-page .collection-tools{display:flex;align-items:center;gap:8px;margin:17px 0 8px}
+.collection-page .collection-tools input{flex:1}
+.collection-page .collection-tools select{width:auto;min-width:125px}
+.collection-page .collection-tools>span{white-space:nowrap;font-size:9px;color:var(--p-muted,#a1a1aa)}
+.collection-page .collection-item{display:flex;align-items:center;gap:12px;padding:14px 1px;border-bottom:1px solid var(--p-border,rgba(255,255,255,.07));transition:background .16s}
+.collection-page .collection-item:last-child{border-bottom:0}
+.collection-page .collection-item:hover{background:rgba(127,127,127,.035)}
+.collection-page .item-main{flex:1;min-width:0}
+.collection-page .item-main b{display:block;font-size:11px;font-weight:600;color:var(--p-text,#fafafa);overflow-wrap:anywhere}
+.collection-page .item-main small{display:block;margin-top:5px;font-size:9px;color:var(--p-muted,#a1a1aa);overflow-wrap:anywhere}
+.collection-page .item-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.collection-page .item-actions .status.completed{color:#34d399;border-color:rgba(52,211,153,.22);background:rgba(52,211,153,.07)}
+.tasks-page .task-item.completed .item-main b{text-decoration:line-through;text-decoration-color:#71717a;color:var(--p-muted,#a1a1aa)}
+.tasks-page .task-item.cancelled{opacity:.65}
+.subjects-page .subject-item:before{content:"";width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border:1px solid rgba(129,140,248,.22);border-radius:7px;background:rgba(99,102,241,.1)}
+.collection-page .success-text{font-size:10px;color:#34d399}
+.collection-page .alert{font-size:10px}
+.collection-page .empty{padding:28px 5px}
+.collection-page .empty b{font-size:11px}
+.collection-page .empty p{font-size:10px;line-height:1.6;color:var(--p-muted,#a1a1aa)}
+[data-theme="light"] .collection-page .form-panel,[data-theme="light"] .collection-page .list-panel{background:#fff;border-color:rgba(0,0,0,.07)}
+[data-theme="light"] .collection-page .stack-form label{color:#52525b}
+[data-theme="light"] .collection-page .stack-form input,[data-theme="light"] .collection-page .stack-form select,[data-theme="light"] .collection-tools input,[data-theme="light"] .collection-tools select{background:#fff;color:#09090b;border-color:rgba(0,0,0,.12)}
+[data-theme="light"] .collection-page .item-main b{color:#18181b}
+[data-theme="light"] .collection-page .small-action{color:#52525b;border-color:rgba(0,0,0,.12)}
+[data-theme="light"] .collection-page .small-action:hover:not(:disabled){background:#f4f4f5;color:#09090b}
+[data-theme="light"] .collection-page .delete-btn{color:#dc2626;border-color:rgba(220,38,38,.18)}
+[data-theme="light"] .collection-page .collection-heading{border-color:rgba(0,0,0,.07)}
+@media(max-width:900px){.collection-page .manage-layout{grid-template-columns:1fr}.collection-page .form-panel{position:static}.collection-page .stack-form{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-page .stack-form>label{min-width:0}.collection-page .collection-form-actions,.collection-page .stack-form>.alert,.collection-page .stack-form>.success-text{grid-column:1/-1}}
+@media(max-width:600px){.collection-heading{align-items:flex-start;flex-direction:column;gap:12px}.collection-page .form-panel,.collection-page .list-panel{padding:14px}.collection-page .stack-form{grid-template-columns:1fr}.collection-page .collection-tools{align-items:stretch;flex-wrap:wrap}.collection-page .collection-tools input{flex-basis:100%}.collection-page .collection-tools select{flex:1}.collection-page .item-actions{gap:4px}.collection-page .item-actions .small-action,.collection-page .item-actions .delete-btn{padding:5px 7px;font-size:8px}}
