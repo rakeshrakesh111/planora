@@ -195,3 +195,64 @@ def test_planner_endpoints_do_not_expose_another_students_plan(client: TestClien
         headers=student_b,
         json={"start_date": "2027-01-05"},
     ).status_code == 404
+
+
+def test_private_endpoints_require_authentication(client: TestClient):
+    for path in (
+        "/api/auth/me",
+        "/api/subjects",
+        "/api/tasks",
+        "/api/planner/plans",
+        "/api/analytics/weekly",
+        "/api/reminders",
+    ):
+        response = client.get(path)
+        assert response.status_code == 401, path
+
+
+def test_task_validation_rejects_invalid_duration_and_status(client: TestClient):
+    headers = register_and_login(client, "Validation Student", "validation@example.com")
+
+    too_short = client.post("/api/tasks", headers=headers, json={
+        "title": "Invalid duration",
+        "estimated_minutes": 0,
+    })
+    assert too_short.status_code == 422
+
+    invalid_status = client.post("/api/tasks", headers=headers, json={
+        "title": "Invalid status",
+        "status": "secretly_completed",
+    })
+    assert invalid_status.status_code == 422
+
+
+def test_timetable_rejects_invalid_and_overlapping_slots(client: TestClient):
+    headers = register_and_login(client, "Timetable Student", "timetable@example.com")
+
+    invalid = client.post("/api/timetable", headers=headers, json={
+        "day_of_week": 1,
+        "start_time": "11:00:00",
+        "end_time": "10:00:00",
+    })
+    assert invalid.status_code == 422
+
+    first = client.post("/api/timetable", headers=headers, json={
+        "day_of_week": 1,
+        "start_time": "09:00:00",
+        "end_time": "10:30:00",
+    })
+    assert first.status_code == 201
+
+    overlap = client.post("/api/timetable", headers=headers, json={
+        "day_of_week": 1,
+        "start_time": "10:00:00",
+        "end_time": "11:00:00",
+    })
+    assert overlap.status_code == 409
+
+    adjacent = client.post("/api/timetable", headers=headers, json={
+        "day_of_week": 1,
+        "start_time": "10:30:00",
+        "end_time": "11:30:00",
+    })
+    assert adjacent.status_code == 201
