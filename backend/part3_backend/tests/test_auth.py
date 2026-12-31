@@ -111,3 +111,87 @@ def test_student_can_update_own_profile(client: TestClient):
     assert updated.json()["full_name"] == "Updated Student"
     assert updated.json()["profile"]["institution"] == "SRM University AP"
     assert updated.json()["profile"]["semester"] == 3
+
+
+def register_and_login(client: TestClient, name: str, email: str) -> dict[str, str]:
+    registration = client.post("/api/auth/register", json={
+        "full_name": name,
+        "email": email,
+        "password": "secure-test-password",
+    })
+    assert registration.status_code == 201
+    login = client.post("/api/auth/login", json={
+        "email": email,
+        "password": "secure-test-password",
+    })
+    assert login.status_code == 200
+    return {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+
+def test_academic_records_are_isolated_between_students(client: TestClient):
+    student_a = register_and_login(client, "Student A", "student-a@example.com")
+    student_b = register_and_login(client, "Student B", "student-b@example.com")
+
+    created = client.post("/api/subjects", headers=student_a, json={
+        "name": "Mathematics",
+        "code": "MATH101",
+    })
+    assert created.status_code == 201
+    subject_id = created.json()["id"]
+
+    # A student's private record must not be visible or mutable by another account.
+    assert client.get(f"/api/subjects/{subject_id}", headers=student_b).status_code == 404
+    assert client.patch(
+        f"/api/subjects/{subject_id}", headers=student_b,
+        json={"name": "Changed by another student"},
+    ).status_code == 404
+    assert client.delete(f"/api/subjects/{subject_id}", headers=student_b).status_code == 404
+    assert client.get("/api/subjects", headers=student_b).json() == []
+
+    # Foreign-owned subject IDs must also be rejected on record creation.
+    foreign_task = client.post("/api/tasks", headers=student_b, json={
+        "subject_id": subject_id,
+        "title": "Attempt to attach a task to another student's subject",
+    })
+    assert foreign_task.status_code == 404
+
+    own_task = client.post("/api/tasks", headers=student_b, json={
+        "title": "My own task",
+        "estimated_minutes": 30,
+    })
+    assert own_task.status_code == 201
+    assert client.get("/api/tasks", headers=student_a).json() == []
+    assert len(client.get("/api/tasks", headers=student_b).json()) == 1
+
+
+def test_planner_endpoints_do_not_expose_another_students_plan(client: TestClient):
+    student_a = register_and_login(client, "Planner A", "planner-a@example.com")
+    student_b = register_and_login(client, "Planner B", "planner-b@example.com")
+
+    task = client.post("/api/tasks", headers=student_a, json={
+        "title": "Prepare for exam",
+        "estimated_minutes": 30,
+    })
+    assert task.status_code == 201
+
+    plan = client.post("/api/planner/generate", headers=student_a, json={
+        "start_date": "2027-01-04",
+        "end_date": "2027-01-04",
+        "day_start": "09:00:00",
+        "day_end": "12:00:00",
+    })
+    assert plan.status_code == 200
+    assert plan.json()["session_count"] >= 1
+    session_id = plan.json()["sessions"][0]["id"]
+
+    assert client.get("/api/planner/plans", headers=student_b).json() == []
+    assert client.patch(
+        f"/api/planner/sessions/{session_id}/status",
+        headers=student_b,
+        json={"status": "completed"},
+    ).status_code == 404
+    assert client.post(
+        f"/api/planner/sessions/{session_id}/reschedule",
+        headers=student_b,
+        json={"start_date": "2027-01-05"},
+    ).status_code == 404
