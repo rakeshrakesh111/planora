@@ -169,5 +169,5 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
         </div>) : <Empty title={data.length ? "No matching items" : `No ${title.toLowerCase()} yet`} text={data.length ? "Try another search or status filter." : "Use the form to add your first one."}/>}
       </section>
     </div>
-  </>;
+  </section>;
 }
