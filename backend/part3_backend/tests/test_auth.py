@@ -256,3 +256,53 @@ def test_timetable_rejects_invalid_and_overlapping_slots(client: TestClient):
         "end_time": "11:30:00",
     })
     assert adjacent.status_code == 201
+
+
+def test_analytics_and_reminders_are_scoped_to_signed_in_student(client: TestClient):
+    student_a = register_and_login(client, "Analytics A", "analytics-a@example.com")
+    student_b = register_and_login(client, "Analytics B", "analytics-b@example.com")
+
+    task = client.post("/api/tasks", headers=student_a, json={
+        "title": "Private upcoming task",
+        "due_date": "2027-01-10",
+        "estimated_minutes": 45,
+    })
+    assert task.status_code == 201
+
+    reminders_a = client.get("/api/reminders", headers=student_a)
+    reminders_b = client.get("/api/reminders", headers=student_b)
+    assert reminders_a.status_code == 200
+    assert reminders_b.status_code == 200
+    assert any(item["title"] == "Private upcoming task" for item in reminders_a.json()["items"])
+    assert all(item["title"] != "Private upcoming task" for item in reminders_b.json()["items"])
+
+    analytics_a = client.get("/api/analytics/weekly", headers=student_a)
+    analytics_b = client.get("/api/analytics/weekly", headers=student_b)
+    assert analytics_a.status_code == 200
+    assert analytics_b.status_code == 200
+    assert analytics_a.json()["active_tasks"] == 1
+    assert analytics_b.json()["active_tasks"] == 0
+
+
+def test_planner_rejects_invalid_date_range_and_day_window(client: TestClient):
+    headers = register_and_login(client, "Planner Validation", "planner-validation@example.com")
+
+    reversed_range = client.post("/api/planner/generate", headers=headers, json={
+        "start_date": "2027-01-05",
+        "end_date": "2027-01-04",
+    })
+    assert reversed_range.status_code == 422
+
+    oversized_range = client.post("/api/planner/generate", headers=headers, json={
+        "start_date": "2027-01-01",
+        "end_date": "2027-02-02",
+    })
+    assert oversized_range.status_code == 422
+
+    invalid_window = client.post("/api/planner/generate", headers=headers, json={
+        "start_date": "2027-01-04",
+        "end_date": "2027-01-04",
+        "day_start": "18:00:00",
+        "day_end": "09:00:00",
+    })
+    assert invalid_window.status_code == 422
