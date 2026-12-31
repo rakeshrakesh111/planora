@@ -13,6 +13,8 @@ function Empty({ title, text }) {
 export default function Collection({ title, subtitle, endpoint, data, fields, reload, taskMode, timetableMode, subjects = [] }) {
   const [form, setForm] = useState({});
   const [busy, setBusy] = useState(false);
+  const [actionId, setActionId] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
   const [message, setMessage] = useState("");
   const [editId, setEditId] = useState(null);
   const [search, setSearch] = useState("");
@@ -25,40 +27,32 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
 
   async function add(e) {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     setMessage("");
     try {
       const body = { ...form };
-
       for (const [key, , type] of fields) {
         if (body[key] === "" && nullableFields.has(key)) body[key] = null;
-        if (type === "number" && body[key] !== undefined && body[key] !== "") {
-          body[key] = Number(body[key]);
-        }
+        if (type === "number" && body[key] !== undefined && body[key] !== "") body[key] = Number(body[key]);
       }
-
       if (taskMode) {
         body.estimated_minutes = Number(body.estimated_minutes || 30);
         body.priority = body.priority || "medium";
       }
-      if (body.subject_id !== undefined && body.subject_id !== null && body.subject_id !== "") {
-        body.subject_id = Number(body.subject_id);
-      }
-      if (body.duration_minutes !== undefined && body.duration_minutes !== "") {
-        body.duration_minutes = Number(body.duration_minutes);
-      }
+      if (body.subject_id !== undefined && body.subject_id !== null && body.subject_id !== "") body.subject_id = Number(body.subject_id);
+      if (body.duration_minutes !== undefined && body.duration_minutes !== "") body.duration_minutes = Number(body.duration_minutes);
       if (timetableMode) {
         body.day_of_week = Number(body.day_of_week);
         if (!body.start_time || !body.end_time) throw new Error("Enter both class times.");
       }
-
       await request(editId ? `${endpoint}/${editId}` : endpoint, editId ? "PATCH" : "POST", body);
       setForm({});
       setEditId(null);
       setMessage(editId ? "Changes updated successfully." : "Saved successfully.");
       await reload();
     } catch (err) {
-      setMessage(err.message);
+      setMessage(err.message || "Could not save this item.");
     } finally {
       setBusy(false);
     }
@@ -80,23 +74,47 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
   }
 
   async function remove(id) {
-    if (!window.confirm("Delete this item?")) return;
+    if (busy || actionId !== null || !window.confirm("Delete this item?")) return;
+    setActionId(id);
+    setMessage("");
     try {
       await request(`${endpoint}/${id}`, "DELETE");
       await reload();
+      setMessage("Item deleted successfully.");
     } catch (err) {
-      setMessage(err.message);
+      setMessage(err.message || "Could not delete this item.");
+    } finally {
+      setActionId(null);
     }
   }
 
   async function toggleTask(item) {
+    if (busy || actionId !== null) return;
+    setActionId(item.id);
+    setMessage("");
     try {
       await request(`${endpoint}/${item.id}`, "PATCH", {
         status: item.status === "completed" ? "pending" : "completed",
       });
       await reload();
+      setMessage(item.status === "completed" ? "Task reopened." : "Task marked completed.");
     } catch (err) {
-      setMessage(err.message);
+      setMessage(err.message || "Could not update task.");
+    } finally {
+      setActionId(null);
+    }
+  }
+
+  async function refresh() {
+    if (refreshing || busy || actionId !== null) return;
+    setRefreshing(true);
+    try {
+      await reload();
+      setMessage("List refreshed.");
+    } catch (err) {
+      setMessage(err.message || "Could not refresh this list.");
+    } finally {
+      setRefreshing(false);
     }
   }
 
@@ -129,14 +147,14 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
             />}
           </label>)}
           <div className="collection-form-actions">
-            <button className="primary" disabled={busy}>{busy ? "Saving…" : editId ? "Update " + singular : "Save " + singular}</button>
-            {editId && <button type="button" className="small-action" onClick={cancelEdit}>Cancel edit</button>}
+            <button className="primary" disabled={busy || actionId !== null}>{busy ? "Saving…" : editId ? "Update " + singular : "Save " + singular}</button>
+            {editId && <button type="button" className="small-action" disabled={busy} onClick={cancelEdit}>Cancel edit</button>}
           </div>
-          {message && <div className={message.includes("successfully") ? "success-text" : "alert"} role="status">{message}</div>}
+          {message && <div className={message.toLowerCase().includes("successfully") || message.endsWith("refreshed.") || message.endsWith("completed.") || message.endsWith("reopened.") ? "success-text" : "alert"} role="status" aria-live="polite">{message}</div>}
         </form>
       </section>
       <section className="panel list-panel">
-        <div className="panel-head"><div><h2>Saved {title.toLowerCase()}</h2><p>Your data, stored in your account</p></div><button className="icon-btn" onClick={reload} title="Refresh"><RefreshCw size={17}/></button></div>
+        <div className="panel-head"><div><h2>Saved {title.toLowerCase()}</h2><p>Your data, stored in your account</p></div><button className="icon-btn" onClick={refresh} disabled={refreshing || busy || actionId !== null} title="Refresh" aria-label={`Refresh ${title.toLowerCase()}`}><RefreshCw size={17}/></button></div>
         <div className="collection-tools"><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={`Search ${title.toLowerCase()}…`} aria-label={`Search ${title.toLowerCase()}`}/>{taskMode && <select value={statusFilter} onChange={event => setStatusFilter(event.target.value)} aria-label="Filter tasks by status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>}<span aria-live="polite">{visibleData.length} shown</span></div>
         {visibleData.length ? visibleData.map(item => <div className="item-row" key={item.id}>
           <div className="item-main">
@@ -144,9 +162,9 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
             <small>{item.due_date || item.exam_date || item.target_date || item.scheduled_for || item.location || item.code || item.status || (item.day_of_week !== undefined ? labelDay[(item.day_of_week + 1) % 7] : "")}{item.start_time ? ` · ${item.start_time}–${item.end_time}` : ""}{item.estimated_minutes ? ` · ${item.estimated_minutes} min` : ""}</small>
           </div>
           <div className="item-actions">
-            <button className="small-action" onClick={() => edit(item)} aria-label={`Edit ${item.title || item.name || "item"}`}>Edit</button>
-            {taskMode && <button className={item.status === "completed" ? "status completed" : "small-action"} onClick={() => toggleTask(item)}>{item.status === "completed" ? "Completed" : "Mark done"}</button>}
-            <button className="delete-btn" onClick={() => remove(item.id)} aria-label={`Delete ${item.title || item.name || "item"}`}>Delete</button>
+            <button className="small-action" disabled={busy || actionId !== null} onClick={() => edit(item)} aria-label={`Edit ${item.title || item.name || "item"}`}>Edit</button>
+            {taskMode && <button className={item.status === "completed" ? "status completed" : "small-action"} disabled={busy || actionId !== null} onClick={() => toggleTask(item)}>{actionId === item.id ? "Updating…" : item.status === "completed" ? "Completed" : "Mark done"}</button>}
+            <button className="delete-btn" disabled={busy || actionId !== null} onClick={() => remove(item.id)} aria-label={`Delete ${item.title || item.name || "item"}`}>{actionId === item.id ? "Working…" : "Delete"}</button>
           </div>
         </div>) : <Empty title={data.length ? "No matching items" : `No ${title.toLowerCase()} yet`} text={data.length ? "Try another search or status filter." : "Use the form to add your first one."}/>}
       </section>
