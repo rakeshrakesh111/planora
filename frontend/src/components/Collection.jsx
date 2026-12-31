@@ -4,6 +4,7 @@ import { request } from "../api";
 
 const labelDay = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const nullableFields = new Set(["code", "location", "description", "due_date", "target_date", "subject_id"]);
+const singularLabels = { Subjects: "Subject", Tasks: "Task", Timetable: "Class", Syllabus: "Topic", Revision: "Revision plan", Exams: "Exam", Targets: "Target" };
 
 function Empty({ title, text }) {
   return <div className="empty"><b>{title}</b><p>{text}</p></div>;
@@ -16,6 +17,7 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
   const [editId, setEditId] = useState(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const singular = singularLabels[title] || title.replace(/s$/, "");
   const visibleData = data.filter(item => {
     const text = [item.title, item.name, item.code, item.description, item.status, item.priority].filter(Boolean).join(" ").toLowerCase();
     return text.includes(search.trim().toLowerCase()) && (!taskMode || statusFilter === "all" || item.status === statusFilter);
@@ -105,7 +107,7 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
     </div>
     <div className="manage-layout">
       <section className="panel form-panel">
-        <h2><Plus size={18}/> {editId ? "Edit" : "Add"} {title.slice(0, -1)}</h2>
+        <h2><Plus size={18}/> {editId ? "Edit" : "Add"} {singular}</h2>
         <form onSubmit={add} className="stack-form">
           {fields.map(([key, label, type]) => <label key={key}>{label}
             {type === "day" ? <select required value={form[key] ?? ""} onChange={e => setForm({ ...form, [key]: e.target.value })}>
@@ -127,24 +129,24 @@ export default function Collection({ title, subtitle, endpoint, data, fields, re
             />}
           </label>)}
           <div className="collection-form-actions">
-            <button className="primary" disabled={busy}>{busy ? "Saving…" : editId ? "Update " + title.slice(0, -1) : "Save " + title.slice(0, -1)}</button>
+            <button className="primary" disabled={busy}>{busy ? "Saving…" : editId ? "Update " + singular : "Save " + singular}</button>
             {editId && <button type="button" className="small-action" onClick={cancelEdit}>Cancel edit</button>}
           </div>
-          {message && <div className={message.includes("successfully") ? "success-text" : "alert"}>{message}</div>}
+          {message && <div className={message.includes("successfully") ? "success-text" : "alert"} role="status">{message}</div>}
         </form>
       </section>
       <section className="panel list-panel">
         <div className="panel-head"><div><h2>Saved {title.toLowerCase()}</h2><p>Your data, stored in your account</p></div><button className="icon-btn" onClick={reload} title="Refresh"><RefreshCw size={17}/></button></div>
-        <div className="collection-tools"><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={`Search ${title.toLowerCase()}…`} aria-label={`Search ${title.toLowerCase()}`}/>{taskMode && <select value={statusFilter} onChange={event => setStatusFilter(event.target.value)} aria-label="Filter tasks by status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>}<span>{visibleData.length} shown</span></div>
+        <div className="collection-tools"><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={`Search ${title.toLowerCase()}…`} aria-label={`Search ${title.toLowerCase()}`}/>{taskMode && <select value={statusFilter} onChange={event => setStatusFilter(event.target.value)} aria-label="Filter tasks by status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>}<span aria-live="polite">{visibleData.length} shown</span></div>
         {visibleData.length ? visibleData.map(item => <div className="item-row" key={item.id}>
           <div className="item-main">
             <b>{item.title || item.name || "Class"}</b>
             <small>{item.due_date || item.exam_date || item.target_date || item.scheduled_for || item.location || item.code || item.status || (item.day_of_week !== undefined ? labelDay[(item.day_of_week + 1) % 7] : "")}{item.start_time ? ` · ${item.start_time}–${item.end_time}` : ""}{item.estimated_minutes ? ` · ${item.estimated_minutes} min` : ""}</small>
           </div>
           <div className="item-actions">
-            <button className="small-action" onClick={() => edit(item)}>Edit</button>
+            <button className="small-action" onClick={() => edit(item)} aria-label={`Edit ${item.title || item.name || "item"}`}>Edit</button>
             {taskMode && <button className={item.status === "completed" ? "status completed" : "small-action"} onClick={() => toggleTask(item)}>{item.status === "completed" ? "Completed" : "Mark done"}</button>}
-            <button className="delete-btn" onClick={() => remove(item.id)}>Delete</button>
+            <button className="delete-btn" onClick={() => remove(item.id)} aria-label={`Delete ${item.title || item.name || "item"}`}>Delete</button>
           </div>
         </div>) : <Empty title={data.length ? "No matching items" : `No ${title.toLowerCase()} yet`} text={data.length ? "Try another search or status filter." : "Use the form to add your first one."}/>}
       </section>
