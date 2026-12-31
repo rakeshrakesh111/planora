@@ -16,8 +16,8 @@ const nav = [
 const today = () => { const now = new Date(); const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000); return local.toISOString().slice(0, 10); };
 const blank = { subjects: [], tasks: [], timetable: [], syllabus: [], exams: [], revision: [], targets: [], plans: [], weekly: null, reminders: null };
 
-function AuthScreen({ onAuth, initialError = "" }) {
-  const [mode, setMode] = useState("login"), [form, setForm] = useState({ full_name: "", email: "", password: "" }), [busy, setBusy] = useState(false), [error, setError] = useState(initialError);
+function AuthScreen({ onAuth, initialError = "", startMode = "login" }) {
+  const [mode, setMode] = useState(startMode), [form, setForm] = useState({ full_name: "", email: "", password: "" }), [busy, setBusy] = useState(false), [error, setError] = useState(initialError);
   async function submit(e) {
     e.preventDefault(); setBusy(true); setError("");
     try {
