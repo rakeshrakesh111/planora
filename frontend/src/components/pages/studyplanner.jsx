@@ -22,6 +22,7 @@ export default function StudyPlannerPage({ data, reload }) {
   const [end, setEnd] = useState(today());
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [busySession, setBusySession] = useState(null);
   const minimum = today();
   const maximum = addDays(start, 30);
   const invalidRange = start < minimum || end < start || end > maximum;
@@ -58,21 +59,27 @@ export default function StudyPlannerPage({ data, reload }) {
   }
 
   async function status(id, value) {
+    setBusySession(id);
     try {
       await request(`/api/planner/sessions/${id}/status`, "PATCH", { status: value });
       await reload();
     } catch (error) {
       setMessage(error.message);
+    } finally {
+      setBusySession(null);
     }
   }
 
   async function reschedule(id) {
+    setBusySession(id);
     try {
       await request(`/api/planner/sessions/${id}/reschedule`, "POST", {});
       setMessage("Missed session rescheduled.");
       await reload();
     } catch (error) {
       setMessage(error.message);
+    } finally {
+      setBusySession(null);
     }
   }
 
@@ -92,7 +99,7 @@ export default function StudyPlannerPage({ data, reload }) {
         <label>Until<input type="date" min={start} max={maximum} value={end} onChange={event => setEnd(event.target.value)}/></label>
         <button className="primary" disabled={busy || invalidRange} onClick={generate}><Sparkles size={17}/>{busy ? "Planning…" : "Generate study plan"}</button>
       </div>
-      <div className="planner-message">{message || "Choose up to 31 days. Plans can start today or later."}</div>
+      <div className="planner-message" role="status" aria-live="polite">{message || "Choose up to 31 days. Plans can start today or later."}</div>
     </section>
     <section className="panel list-panel">
       <div className="panel-head"><div><h2>Saved sessions</h2><p>Mark progress or reschedule a missed session.</p></div><span className="count-chip">{sessions.length} sessions</span></div>
@@ -100,8 +107,8 @@ export default function StudyPlannerPage({ data, reload }) {
         <div className="item-main"><b>{session.title}</b><small>{session.date} · {session.start_time}–{session.end_time} · {session.duration_minutes} min</small></div>
         <div className="item-actions">
           <span className={`status ${session.status}`}>{session.status}</span>
-          {session.status === "planned" && <><button className="small-action" onClick={() => status(session.id, "completed")}>Complete</button><button className="delete-btn" onClick={() => status(session.id, "missed")}>Missed</button></>}
-          {session.status === "missed" && <button className="small-action" onClick={() => reschedule(session.id)}>Reschedule</button>}
+          {session.status === "planned" && <><button className="small-action" disabled={busySession === session.id} onClick={() => status(session.id, "completed")}>{busySession === session.id ? "Saving…" : "Complete"}</button><button className="delete-btn" disabled={busySession === session.id} onClick={() => status(session.id, "missed")}>Missed</button></>}
+          {session.status === "missed" && <button className="small-action" disabled={busySession === session.id} onClick={() => reschedule(session.id)}>{busySession === session.id ? "Rescheduling…" : "Reschedule"}</button>}
         </div>
       </div>) : <PlannerEmpty title="Your plan is waiting" text="Add tasks and timetable entries, then generate your first plan."/>}
     </section>
