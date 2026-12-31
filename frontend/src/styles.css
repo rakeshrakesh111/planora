@@ -1163,3 +1163,63 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .syllabus-page .collection-tools,.revision-page .collection-tools,.exams-page .collection-tools{margin-bottom:12px}
 [data-theme="light"] .syllabus-page .collection-item:before,[data-theme="light"] .revision-page .collection-item:before,[data-theme="light"] .exams-page .collection-item:before{background:#fafafa;border-color:rgba(0,0,0,.08)}
 @media(max-width:600px){.syllabus-page .collection-item,.revision-page .collection-item,.exams-page .collection-item{align-items:flex-start}.syllabus-page .collection-item .item-actions,.revision-page .collection-item .item-actions,.exams-page .collection-item .item-actions{flex:1 0 100%;padding-left:42px;justify-content:flex-start}}
+
+
+/* PLANORA Phase 7 — Targets, Analytics and Reminders */
+.targets-page .collection-item{padding:17px 3px;gap:14px}
+.targets-page .collection-item:before{content:"";width:32px;height:32px;flex:0 0 32px;border-radius:10px;background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.2)}
+.targets-page .collection-item .item-main b{font-weight:650}
+.targets-page .collection-item .item-main small{line-height:1.6}
+.analytics-page{display:grid;gap:18px}
+.analytics-page .page-heading{margin-bottom:2px}
+.analytics-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.analytics-metric{min-width:0;padding:18px;border:1px solid var(--line);border-radius:13px;background:var(--panel);display:grid;gap:10px}
+.analytics-metric>svg{color:var(--accent)}
+.analytics-metric strong{font-size:clamp(21px,2vw,27px);font-weight:700;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.analytics-metric span{font-size:11px;color:var(--muted)}
+.analytics-overview-grid,.analytics-lower-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:15px}
+.analytics-panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.analytics-panel-title h2{margin:5px 0 0;font-size:15px}
+.analytics-progress-item{display:grid;gap:9px;margin:18px 0}
+.analytics-progress-item>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:11px}
+.analytics-progress-item>div:first-child strong{font-variant-numeric:tabular-nums}
+.analytics-progress-track,.analytics-chart-track{height:8px;overflow:hidden;border-radius:99px;background:rgba(127,127,127,.15)}
+.analytics-progress-track span{display:block;height:100%;border-radius:inherit;background:var(--accent)}
+.analytics-progress-item>small{font-size:10px;color:var(--muted)}
+.analytics-priority-row,.analytics-summary-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:11px}
+.analytics-priority-row>span{display:flex;align-items:center;gap:9px;text-transform:capitalize}
+.priority-mark{width:7px;height:7px;border-radius:50%;background:#8b8b98}.priority-mark.urgent{background:#ef7185}.priority-mark.high{background:#e8a45c}.priority-mark.medium{background:#8b7cff}.priority-mark.low{background:#56b99b}
+.analytics-priority-row strong,.analytics-summary-row strong{font-variant-numeric:tabular-nums}
+.analytics-weekly .analytics-panel-title{margin-bottom:18px}
+.analytics-total{font-size:23px;font-variant-numeric:tabular-nums}.analytics-total small{font-size:10px;color:var(--muted);font-weight:500}
+.analytics-chart{height:185px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;align-items:end;padding:8px 4px 0}
+.analytics-chart-column{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;min-width:0}
+.analytics-chart-track{height:125px;width:min(25px,65%);display:flex;align-items:flex-end;background:rgba(127,127,127,.09)}
+.analytics-chart-track span{display:block;width:100%;min-height:0;border-radius:5px 5px 2px 2px;background:var(--accent)}
+.analytics-chart-column>b{font-size:10px;font-variant-numeric:tabular-nums}
+.analytics-chart-column>small{font-size:9px;color:var(--muted)}
+.analytics-empty{min-height:160px;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;color:var(--muted)}
+.analytics-empty b{font-size:12px;color:var(--text,#ddd)}
+.analytics-empty p{font-size:10px;max-width:300px;margin:0;line-height:1.6}
+.analytics-lower-grid>.panel{min-width:0}
+.reminder-refresh{display:inline-flex;align-items:center;gap:7px}
+.reminder-stats{margin-bottom:17px}
+.reminder-panel .panel-head{margin-bottom:8px}
+.reminder-list{display:grid}
+.reminder-item{display:flex;align-items:center;gap:13px;padding:15px 0;border-top:1px solid var(--line)}
+.reminder-icon{width:36px;height:36px;flex:0 0 36px;border-radius:10px;display:grid;place-items:center;background:rgba(99,102,241,.1);color:var(--accent)}
+.reminder-copy{flex:1;min-width:0}
+.reminder-title-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.reminder-title-line b{font-size:12px}
+.reminder-copy p{font-size:10px;color:var(--muted);margin:5px 0;line-height:1.5}
+.reminder-copy small{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.priority-label{font-size:9px;padding:4px 7px;border-radius:20px;background:rgba(127,127,127,.12);color:var(--muted);text-transform:capitalize}
+.priority-label.urgent,.reminder-item.overdue .priority-label{background:rgba(239,113,133,.12);color:#ef8798}
+.priority-label.high{background:rgba(232,164,92,.12);color:#e8a45c}
+.reminder-item.overdue .reminder-icon{background:rgba(239,113,133,.1);color:#ef8798}
+.reminder-empty{padding:42px 15px}
+[data-theme="light"] .analytics-metric,[data-theme="light"] .analytics-page .panel{background:#fff;border-color:rgba(0,0,0,.07)}
+[data-theme="light"] .analytics-chart-track{background:#f0f0f3}
+@media(max-width:900px){.analytics-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-overview-grid,.analytics-lower-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.analytics-metrics{gap:9px}.analytics-metric{padding:13px}.analytics-chart{gap:5px}.analytics-chart-track{width:65%;height:105px}.analytics-chart-column>small{font-size:8px}.reminder-item{align-items:flex-start;flex-wrap:wrap}.reminder-item>.small-action{margin-left:49px}.reminder-title-line{align-items:flex-start}.reminder-stats .stat-card{min-width:0}}
+@media(prefers-reduced-motion:reduce){.analytics-chart-track span{transition:none!important}}
