@@ -331,3 +331,18 @@ def test_reschedule_rejects_a_past_start_date():
             assert response.status_code == 422
     finally:
         teardown_client()
+
+def test_generate_plan_rejects_a_past_start_date():
+    setup_client()
+    try:
+        with TestClient(app) as client:
+            headers = auth_headers(client)
+            yesterday = (__import__("datetime").date.today() - __import__("datetime").timedelta(days=1)).isoformat()
+            response = client.post("/api/planner/generate", headers=headers, json={
+                "start_date": yesterday, "end_date": yesterday,
+                "day_start": "08:00:00", "day_end": "10:00:00",
+            })
+            assert response.status_code == 422
+            assert response.json()["detail"] == "Study plans must start today or later"
+    finally:
+        teardown_client()
