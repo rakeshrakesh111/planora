@@ -14,8 +14,8 @@ export default function RemindersPage({ reminders, onRefresh, onNavigate }) {
     setRefreshing(true);
     setMessage("");
     try {
-      await onRefresh();
-      setMessage("Reminders refreshed.");
+      const refreshed = await onRefresh();
+      setMessage(refreshed === false ? "Some workspace data could not be refreshed. Check the page alert and try again." : "Reminders refreshed.");
     } catch (error) {
       setMessage(error.message || "Could not refresh reminders.");
     } finally {
