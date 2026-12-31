@@ -248,6 +248,8 @@ def reschedule_session(
         raise HTTPException(status_code=404, detail="Study session not found")
     if item.status != "missed":
         raise HTTPException(status_code=409, detail="Only missed sessions can be rescheduled")
+    if payload.start_date < date.today():
+        raise HTTPException(status_code=422, detail="Rescheduling must start today or later")
     day_start, day_end = minutes(payload.day_start), minutes(payload.day_end)
     if day_end <= day_start:
         raise HTTPException(status_code=422, detail="day_end must be later than day_start")
