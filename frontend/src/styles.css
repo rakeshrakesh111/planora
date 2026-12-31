@@ -1110,3 +1110,40 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 [data-theme="light"] .collection-page .collection-heading{border-color:rgba(0,0,0,.07)}
 @media(max-width:900px){.collection-page .manage-layout{grid-template-columns:1fr}.collection-page .form-panel{position:static}.collection-page .stack-form{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-page .stack-form>label{min-width:0}.collection-page .collection-form-actions,.collection-page .stack-form>.alert,.collection-page .stack-form>.success-text{grid-column:1/-1}}
 @media(max-width:600px){.collection-heading{align-items:flex-start;flex-direction:column;gap:12px}.collection-page .form-panel,.collection-page .list-panel{padding:14px}.collection-page .stack-form{grid-template-columns:1fr}.collection-page .collection-tools{align-items:stretch;flex-wrap:wrap}.collection-page .collection-tools input{flex-basis:100%}.collection-page .collection-tools select{flex:1}.collection-page .item-actions{gap:4px}.collection-page .item-actions .small-action,.collection-page .item-actions .delete-btn{padding:5px 7px;font-size:8px}}
+
+
+/* PLANORA Phase 5 — Study planner workspace */
+.study-planner-page{max-width:1380px;margin:0 auto}
+.study-planner-page .planner-heading{align-items:flex-end;margin-bottom:18px}
+.study-planner-page .planner-heading h1{font-size:clamp(28px,3vw,36px);letter-spacing:-1.5px;margin:9px 0 7px;font-weight:650}
+.study-planner-page .planner-heading .muted{font-size:12px}
+.study-planner-page .ai-pill{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid rgba(99,102,241,.22);border-radius:7px;background:rgba(99,102,241,.07);color:#818cf8;font-size:9px;font-weight:650;letter-spacing:.07em}
+.study-planner-page .planner-generator{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 28px;align-items:end;padding:23px;border:1px solid var(--p-border,rgba(255,255,255,.08));border-radius:11px;background:var(--p-surface,#111113);margin-bottom:14px}
+.study-planner-page .planner-generator h2{font-size:clamp(18px,2vw,23px);letter-spacing:-.7px;margin:9px 0 7px}
+.study-planner-page .planner-generator>div:first-child>p{max-width:500px;color:var(--p-muted,#a1a1aa);font-size:11px;line-height:1.7;margin:0}
+.study-planner-page .planner-controls{display:flex;align-items:end;gap:9px;flex-wrap:wrap}
+.study-planner-page .planner-controls label{display:grid;gap:6px;color:var(--p-muted,#a1a1aa);font-size:9px;font-weight:550}
+.study-planner-page .planner-controls input{min-height:38px;padding:8px 10px;border:1px solid var(--p-border,rgba(255,255,255,.12));border-radius:7px;background:rgba(127,127,127,.05);color:var(--p-text,#fafafa);font:10px Inter}
+.study-planner-page .planner-controls .primary{min-height:38px;padding:0 13px;border-radius:7px;font-size:10px;display:inline-flex;align-items:center;gap:7px}
+.study-planner-page .planner-message{grid-column:1/-1;color:var(--p-muted,#a1a1aa);font-size:9px;padding-top:12px;border-top:1px solid var(--p-border,rgba(255,255,255,.07))}
+.study-planner-page .planner-sessions{padding:19px;border:1px solid var(--p-border,rgba(255,255,255,.08));border-radius:11px;background:var(--p-surface,#111113)}
+.study-planner-page .planner-sessions .panel-head h2{font-size:15px;margin:0 0 5px}
+.study-planner-page .planner-sessions .panel-head p{font-size:10px;color:var(--p-muted,#a1a1aa);margin:0}
+.study-planner-page .planner-session{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid var(--p-border,rgba(255,255,255,.07))}
+.study-planner-page .planner-session:last-child{border-bottom:0}
+.study-planner-page .planner-session-date{width:43px;flex:0 0 43px;display:grid;gap:3px;text-align:center;padding:7px 2px;border:1px solid var(--p-border,rgba(255,255,255,.09));border-radius:7px}
+.study-planner-page .planner-session-date b{font-size:9px;color:var(--p-text,#fafafa)}
+.study-planner-page .planner-session-date span{font-size:8px;color:var(--p-muted,#a1a1aa)}
+.study-planner-page .planner-session .item-main b{font-size:11px}
+.study-planner-page .planner-session .item-main small{font-size:9px;color:var(--p-muted,#a1a1aa);display:block;margin-top:5px}
+.study-planner-page .planner-session .item-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.study-planner-page .planner-session .status{font-size:8px;text-transform:capitalize}
+.study-planner-page .planner-session .status.completed{color:#34d399;border-color:rgba(52,211,153,.25);background:rgba(52,211,153,.07)}
+.study-planner-page .planner-session .status.missed{color:#f59e0b;border-color:rgba(245,158,11,.22)}
+.study-planner-page .planner-session .status.planned{color:#818cf8;border-color:rgba(129,140,248,.22)}
+.study-planner-page .planner-session .small-action,.study-planner-page .planner-session .delete-btn{min-height:29px;padding:5px 9px;border-radius:6px;font-size:9px}
+[data-theme="light"] .study-planner-page .planner-generator,[data-theme="light"] .study-planner-page .planner-sessions{background:#fff;border-color:rgba(0,0,0,.07)}
+[data-theme="light"] .study-planner-page .planner-controls input{background:#fff;color:#09090b;border-color:rgba(0,0,0,.12)}
+[data-theme="light"] .study-planner-page .planner-session-date b{color:#18181b}
+@media(max-width:980px){.study-planner-page .planner-generator{grid-template-columns:1fr}.study-planner-page .planner-controls{justify-content:flex-start}}
+@media(max-width:620px){.study-planner-page .planner-generator,.study-planner-page .planner-sessions{padding:15px}.study-planner-page .planner-controls{display:grid;grid-template-columns:1fr 1fr}.study-planner-page .planner-controls .primary{grid-column:1/-1;justify-content:center}.study-planner-page .planner-session{align-items:flex-start;flex-wrap:wrap;gap:9px}.study-planner-page .planner-session .item-main{flex:1 1 calc(100% - 55px)}.study-planner-page .planner-session .item-actions{width:100%;justify-content:flex-start;padding-left:52px}}
