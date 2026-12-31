@@ -1223,3 +1223,28 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media(max-width:900px){.analytics-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-overview-grid,.analytics-lower-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.analytics-metrics{gap:9px}.analytics-metric{padding:13px}.analytics-chart{gap:5px}.analytics-chart-track{width:65%;height:105px}.analytics-chart-column>small{font-size:8px}.reminder-item{align-items:flex-start;flex-wrap:wrap}.reminder-item>.small-action{margin-left:49px}.reminder-title-line{align-items:flex-start}.reminder-stats .stat-card{min-width:0}}
 @media(prefers-reduced-motion:reduce){.analytics-chart-track span{transition:none!important}}
+
+
+/* PLANORA Phase 8 — Profile and responsive consistency */
+.profile-page{gap:18px}
+.profile-page .page-heading{margin-bottom:0}
+.profile-card{width:min(100%,820px);padding:clamp(18px,3vw,28px);box-shadow:0 12px 36px rgba(0,0,0,.035)}
+.profile-card-heading{gap:15px}
+.profile-avatar{width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:var(--planora-ink);color:var(--planora-canvas);font-weight:750}
+.profile-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.profile-fields input{min-width:0;transition:border-color .16s ease,box-shadow .16s ease}
+.profile-fields input:focus-visible{outline:2px solid var(--planora-accent);outline-offset:2px}
+.profile-fields input:disabled{cursor:not-allowed}
+.profile-save-button{transition:transform .16s ease,opacity .16s ease}
+.profile-save-button:hover:not(:disabled){transform:translateY(-1px)}
+.profile-message{line-height:1.5}
+.app-shell .content{width:100%;min-width:0}
+.app-shell .main-area{min-width:0}
+.app-shell .topbar{gap:14px}
+.app-shell .crumb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-shell .top-right{flex-shrink:0}
+.app-shell .panel,.app-shell .stat-card{min-width:0}
+.app-shell button:focus-visible,.app-shell a:focus-visible{outline:2px solid var(--planora-accent,#6366f1);outline-offset:3px}
+@media(max-width:760px){.profile-card{width:100%;padding:18px}.profile-fields{grid-template-columns:1fr}.profile-form-actions{align-items:flex-start;flex-direction:column}.profile-save-button{width:100%}.profile-card-heading{align-items:flex-start}.app-shell .topbar{gap:8px}.app-shell .top-right{gap:5px}.app-shell .top-right .avatar{display:none}}
+@media(max-width:420px){.app-shell .crumb{font-size:10px}.app-shell .topbar{padding-left:10px;padding-right:10px}.profile-card-heading h2{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.profile-fields input,.profile-save-button{transition:none!important}.profile-save-button:hover:not(:disabled){transform:none}}
