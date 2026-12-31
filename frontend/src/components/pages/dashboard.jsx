@@ -20,14 +20,14 @@ export default function DashboardPage({ data, user }) {
   const nextTasks = [...pending].sort((a, b) => (a.due_date || "9999").localeCompare(b.due_date || "9999")).slice(0, 4);
   const nextSession = sessions.find(session => session.status === "planned");
   const dateLabel = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-  const firstName = (user?.full_name || "student").trim().split(/\s+/)[0].toLowerCase();
+  const firstName = (user?.full_name || "student").trim().split(/\s+/)[0];
 
   return <section className="overview-page">
     <header className="overview-command">
       <div>
-        <div className="eyebrow">THURSDAY, YOUR WAY</div>
+        <div className="eyebrow">YOUR WORKSPACE · {dateLabel.toUpperCase()}</div>
         <h1>Make today count, {firstName}.</h1>
-        <p>One clear next step is better than a perfect plan you never start.</p>
+        <p>Your academic priorities, study sessions and deadlines — in one clear view.</p>
       </div>
       <div className="overview-command-actions">
         <span className="overview-date"><CalendarDays size={15} />{dateLabel}</span>
@@ -35,7 +35,7 @@ export default function DashboardPage({ data, user }) {
       </div>
     </header>
 
-    <div className="overview-section-label"><div><span className="eyebrow">THE BIG PICTURE</span><h2>Your progress at a glance</h2></div><span>Small steps. Visible progress.</span></div>
+    <div className="overview-section-label"><div><span className="eyebrow">THE BIG PICTURE</span><h2>Your progress at a glance</h2></div><span>A practical view of what needs your attention.</span></div>
     <div className="overview-stats">
       <Metric icon={BookOpen} value={data.subjects.length} label="Subjects in your workspace" />
       <Metric icon={ClipboardList} value={pending.length} label="Tasks still in progress" />
@@ -46,7 +46,7 @@ export default function DashboardPage({ data, user }) {
     <div className="overview-main-grid">
       <section className="panel overview-focus">
         <div className="overview-card-head">
-          <div><span className="eyebrow">TODAY’S MOMENTUM</span><h2>Focus plan</h2><p>Your scheduled study sessions, in one place.</p></div>
+          <div><span className="eyebrow">TODAY’S MOMENTUM</span><h2>Focus plan</h2><p>A snapshot of the sessions planned for today.</p></div>
           <span className="overview-count">{doneSessions}/{sessions.length} complete</span>
         </div>
         <div className="overview-focus-summary">
@@ -64,7 +64,7 @@ export default function DashboardPage({ data, user }) {
 
       <section className="panel overview-tasks">
         <div className="overview-card-head">
-          <div><span className="eyebrow">STAY ON TRACK</span><h2>Next tasks</h2><p>Make the next priority clear.</p></div>
+          <div><span className="eyebrow">STAY ON TRACK</span><h2>Next tasks</h2><p>A short list of what is coming up.</p></div>
           <span className="overview-count">{pending.length} open</span>
         </div>
         {nextTasks.length ? <div className="overview-task-list">{nextTasks.map(task => <div className="overview-task" key={task.id}>
@@ -78,12 +78,12 @@ export default function DashboardPage({ data, user }) {
 
     <div className="overview-bottom-grid">
       <section className="panel overview-progress-card">
-        <div className="overview-card-head"><div><span className="eyebrow">CONSISTENCY OVER PERFECTION</span><h2>Task completion</h2></div><strong className="overview-completion-value">{completion}%</strong></div>
+        <div className="overview-card-head"><div><span className="eyebrow">YOUR ACTIVITY</span><h2>Task completion</h2></div><strong className="overview-completion-value">{completion}%</strong></div>
         <div className="overview-progress"><span style={{ width: completion + "%" }} /></div>
         <p>{data.tasks.length ? completed + " of " + data.tasks.length + " tasks completed so far." : "Your progress will appear here as you complete tasks."}</p>
       </section>
       <section className="panel overview-exams">
-        <div className="overview-card-head"><div><span className="eyebrow">LOOK AHEAD</span><h2>Upcoming exams</h2></div><span className="overview-count">{upcoming.length} coming up</span></div>
+        <div className="overview-card-head"><div><span className="eyebrow">ON THE HORIZON</span><h2>Upcoming exams</h2></div><span className="overview-count">{upcoming.length} coming up</span></div>
         {upcoming.length ? upcoming.map(exam => <div className="overview-exam" key={exam.id}><div className="overview-exam-date">{new Date(exam.exam_date + "T00:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })}</div><div><b>{exam.title}</b><small>{exam.exam_type || "Exam"}</small></div></div>) : <Empty title="No upcoming exams" text="Add an exam date to keep it in view." />}
       </section>
     </div>
