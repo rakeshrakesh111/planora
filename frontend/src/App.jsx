@@ -84,11 +84,13 @@ function App() {
       setData({subjects:values[0],tasks:values[1],timetable:values[2],syllabus:values[3],exams:values[4],revision:values[5],targets:values[6],plans:values[7],weekly:results[8]?.status === "fulfilled" ? results[8].value : null,reminders:results[9]?.status === "fulfilled" ? results[9].value : null});
       const failed = results.filter(result => result.status === "rejected");
       if (failed.length) setError(failed.length + " workspace section(s) could not be loaded. Refresh the page or check the backend API.");
+      return failed.length === 0;
     } catch (err) {
       const hadToken = Boolean(getToken());
       setToken(null);
       setUser(null);
       setError(hadToken ? "Could not restore your session: " + err.message : err.message);
+      return false;
     }
     finally { setLoading(false); }
   }
